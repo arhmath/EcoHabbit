@@ -15,6 +15,7 @@ import { Async, EmptyState, Skeleton } from '../../components/ui/States'
 import { useResource } from '../../hooks/useResource'
 import { fmtShort, fmtWeekday, num, timeAgo } from '../../lib/format'
 import type { DashboardSummary } from '../../types/domain'
+import ScanCard from '../scan/ScanCard'
 import { WASTE_NAME } from '../scan/waste'
 
 const greet = () => {
@@ -93,7 +94,7 @@ function History() {
       <Async res={res} skeleton={<div className="space-y-3">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-14" />)}</div>}>
         {(h) =>
           h.items.length === 0 ? (
-            <EmptyState title="Belum ada aktivitas" body="Selesaikan misi atau scan sampah pertamamu." />
+            <EmptyState title="Belum ada aktivitas" body="Scan sampah atau selesaikan misi pertamamu." />
           ) : (
             <>
               <ul className="divide-y-2 divide-leaf/10">
@@ -123,8 +124,9 @@ export default function DashboardPage() {
 
   return (
     <>
-      <PageHeader eyebrow="Dashboard" title="Kebiasaan hari ini" note="Ringkasan progres, misi, dan aktivitas pilah sampahmu." />
+      <PageHeader eyebrow="Dashboard" title="Kebiasaan hari ini" note="Scan sampah dengan kamera, kerjakan misi, dan pantau progresmu." />
       <div className="space-y-5">
+        <ScanCard scannedToday={summary.data?.scan_today} />
         <Async res={summary} skeleton={<div className="grid gap-5 lg:grid-cols-[1.6fr_1fr]"><Skeleton className="h-64" /><Skeleton className="h-64" /></div>}>
           {(d) => (
             <>
@@ -175,13 +177,15 @@ export default function DashboardPage() {
           </Card>
         </div>
 
-        <div className="grid gap-5 sm:grid-cols-3">
+        <div className="grid grid-cols-2 gap-5 lg:grid-cols-3 [&>:last-child:nth-child(odd)]:col-span-2 lg:[&>:last-child:nth-child(odd)]:col-span-1">
           {([
             ['/challenges', 'Kerjakan misi', 'target', 'zest'],
-            ['/scan', 'Scan sampah', 'camera', 'leaf'],
+            ['/levels', 'Lihat level', 'star', 'white'],
+            ['/rewards', 'Tukar reward', 'gift', 'zest'],
+            ['/community', 'Event komunitas', 'users', 'leaf'],
             ['/leaderboard', 'Lihat peringkat', 'trophy', 'white'],
           ] as const).map(([to, label, icon, v], i) => (
-            <LinkBtn key={to} to={to} variant={v === 'leaf' ? 'primary' : v === 'zest' ? 'zest' : 'ghost'} className="rise !min-h-16 text-lg" style={{ ['--i' as string]: i }}>
+            <LinkBtn key={to} to={to} variant={v === 'leaf' ? 'primary' : v === 'zest' ? 'zest' : 'ghost'} className="rise !min-h-16 text-base sm:text-lg" style={{ ['--i' as string]: i }}>
               <Icon name={icon} /> {label}
             </LinkBtn>
           ))}

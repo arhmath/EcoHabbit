@@ -12,6 +12,12 @@ const LABELS: Record<string, string> = {
   '/challenges': 'Misi',
   '/scan': 'Scan sampah',
   '/leaderboard': 'Peringkat',
+  '/levels': 'Level',
+  '/rewards': 'Reward',
+  '/community': 'Komunitas',
+  '/admin/challenges': 'Tantangan',
+  '/admin/rewards': 'Reward',
+  '/admin/community': 'Komunitas',
   '/profile': 'Profil',
 }
 

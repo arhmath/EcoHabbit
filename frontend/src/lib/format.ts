@@ -12,6 +12,9 @@ export const fmtDateTime = (v: string | Date) => `${wib({ day: 'numeric', month:
 /** Nilai input datetime-local dianggap WIB, diubah ke ISO UTC untuk dikirim ke server. */
 export const wibInputToIso = (local: string) => new Date(`${local}:00+07:00`).toISOString()
 
+/** Kebalikan wibInputToIso: ISO UTC dari server menjadi nilai input datetime-local (WIB). */
+export const isoToWibInput = (iso: string) => new Date(new Date(iso).getTime() + 7 * 3_600_000).toISOString().slice(0, 16)
+
 export const isPast = (v: string) => new Date(v).getTime() < Date.now()
 
 export function timeAgo(v: string): string {
