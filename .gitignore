@@ -27,3 +27,6 @@ node_modules/
 /backend/storage/*.key
 /backend/storage/pail
 /backend/vendor
+node_modules
+dist
+.DS_Store
