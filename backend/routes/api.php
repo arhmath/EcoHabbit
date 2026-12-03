@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\LeaderboardController;
+use App\Http\Controllers\Api\V1\LevelController;
 use App\Http\Controllers\Api\V1\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -16,11 +18,13 @@ Route::prefix('v1')->group(function () {
         Route::get('/me', [AuthController::class, 'me']);
 
         Route::get('/profile', [ProfileController::class, 'show']);
-        // Upload file (multipart) harus memakai POST; PUT hanya untuk body JSON
         Route::match(['put', 'post'], '/profile', [ProfileController::class, 'update']);
         Route::put('/profile/password', [ProfileController::class, 'updatePassword']);
 
-        // Khusus admin (contoh; endpoint manajemen user akan ditaruh di sini)
+        Route::get('/levels', [LevelController::class, 'index'])->name('levels.index');
+        Route::get('/leaderboard', [LeaderboardController::class, 'index'])->name('leaderboard.index');
+
+        // Khusus admin
         Route::middleware('role:admin')->prefix('admin')->group(function () {
             Route::get('/ping', fn () => response()->json(['message' => 'pong, admin']));
         });
