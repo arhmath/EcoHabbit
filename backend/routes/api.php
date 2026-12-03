@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\LeaderboardController;
 use App\Http\Controllers\Api\V1\LevelController;
 use App\Http\Controllers\Api\V1\ProfileController;
+use App\Http\Controllers\Api\V1\ChallengeController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
@@ -23,6 +24,10 @@ Route::prefix('v1')->group(function () {
 
         Route::get('/levels', [LevelController::class, 'index'])->name('levels.index');
         Route::get('/leaderboard', [LeaderboardController::class, 'index'])->name('leaderboard.index');
+
+        Route::get('/challenges', [ChallengeController::class, 'index'])->name('challenges.index');
+        Route::post('/challenges/{challenge}/join', [ChallengeController::class, 'join'])->name('challenges.join');
+        Route::post('/challenges/{challenge}/complete', [ChallengeController::class, 'complete'])->name('challenges.complete');
 
         // Khusus admin
         Route::middleware('role:admin')->prefix('admin')->group(function () {
