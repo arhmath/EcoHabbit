@@ -5,7 +5,7 @@ import { ApiError } from '../api/errors'
 import type { User } from '../types/api'
 import type {
   ActivityCharts, AdminStats, AdminUser, Challenge, DashboardSummary, EventItem, EventsPayload, HistoryItem, Leaderboard, LeaderboardRow,
-  Level, Mission, Paged, PointTransaction, Profile, Redemption, Reward, Submission, WasteCategory, WasteCode, WasteLogResult,
+  Level, LevelModule, Mission, Paged, PointTransaction, Profile, Redemption, Reward, Submission, WasteCategory, WasteCode, WasteDetection, WasteLogResult,
 } from '../types/domain'
 import { decodeMockToken } from './auth'
 
@@ -186,6 +186,10 @@ export async function getLevels(): Promise<Level[]> {
   return LEVELS
 }
 
+const scannedToday = (s: UserState) => s.wasteLogs.some((l) => l.total_items > 0 && dayKey(new Date(l.created_at)) === today())
+// Demo: kamera tertutup atau gelap menghasilkan JPEG sangat kecil, dipakai untuk mencoba alur ditolak/kosong tanpa nama file.
+const TOO_DARK_BYTES = 12_000
+
 function toMission(c: Challenge, s: UserState, level: number): Mission {
   const todays = s.submissions.filter((x) => x.challenge_id === c.id && dayKey(new Date(x.created_at)) === today())
   const used = todays.filter((x) => x.status !== 'rejected').length
@@ -211,6 +215,7 @@ export async function getDashboardSummary(): Promise<DashboardSummary> {
       return { date, active: s.activity[date]?.active ?? false }
     }),
     totals: { missions_verified: s.verified, waste_items: s.waste.reduce((n, w) => n + w.quantity, 0) },
+    scan_today: scannedToday(s),
   }
 }
 
@@ -256,11 +261,11 @@ export async function getMission(id: number): Promise<Mission> {
   return toMission(c, s, levelFor(s.xp).level)
 }
 
-function verifySubmission(s: UserState, c: Challenge, sub: Submission, fileName: string) {
-  // Demo: nama file yang memuat "tolak" akan ditolak AI, supaya alur ditolak dan kirim ulang bisa dicoba.
-  if (/tolak/i.test(fileName)) {
+function verifySubmission(s: UserState, c: Challenge, sub: Submission, tooDark: boolean) {
+  // Demo: foto dari kamera yang tertutup/gelap ditolak AI, supaya alur ditolak dan foto ulang bisa dicoba.
+  if (tooDark) {
     sub.status = 'rejected'
-    sub.rejection_reason = 'Foto belum menunjukkan aksi yang diminta. Ambil ulang dengan objek terlihat jelas dan cahaya cukup.'
+    sub.rejection_reason = 'Foto terlalu gelap atau belum menunjukkan aksi yang diminta. Ambil ulang dengan objek terlihat jelas dan cahaya cukup.'
     return
   }
   sub.status = 'verified'
@@ -282,8 +287,8 @@ export async function submitMission(id: number, file: File | null): Promise<Subm
   s.attempts[key] = (s.attempts[key] ?? 0) + 1
   const sub: Submission = { id: nextId(), challenge_id: id, status: 'pending', rejection_reason: null, created_at: iso(), result: null }
   s.submissions.unshift(sub)
-  if (c.verification === 'none') verifySubmission(s, c, sub, '')
-  else setTimeout(() => verifySubmission(s, c, sub, file?.name ?? ''), 2400)
+  if (c.verification === 'none') verifySubmission(s, c, sub, false)
+  else setTimeout(() => verifySubmission(s, c, sub, (file?.size ?? Infinity) < TOO_DARK_BYTES), 2400)
   return { ...sub }
 }
 
@@ -297,26 +302,59 @@ export async function getSubmission(id: number): Promise<Submission> {
 // ---------- scan ----------
 export const getWasteCategories = async (): Promise<WasteCategory[]> => (await sleep(150), WASTE)
 
+// Scan adalah fitur utama: ganjarannya sengaja jauh lebih besar dari misi biasa. Angka di bawah hanya contoh (Q-01..Q-03);
+// aturan resmi dihitung server. Scan pertama yang berhasil tiap hari mendapat bonus tambahan.
+const SCAN_BASE_XP = 30
+const SCAN_ITEM_XP = 10
+const SCAN_BASE_POINTS = 15
+const SCAN_DAILY_BONUS_XP = 50
+const SCAN_DAILY_BONUS_POINTS = 30
+
 export async function createWasteLog(file: File, signal?: AbortSignal): Promise<WasteLogResult> {
   await sleep(1900, signal)
   const s = stateFor(me().id)
-  // Demo: nama file memuat "kosong" menghasilkan hasil kosong (WS-06). Selain itu hasil ditentukan dari ukuran file.
+  // Demo: frame gelap/tertutup (JPEG sangat kecil) menghasilkan hasil kosong (WS-06). Selain itu hasil ditentukan dari ukuran file.
   let seed = (file.size % 9973) + 7
   const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280
-  const empty = /kosong/i.test(file.name)
+  const empty = file.size < TOO_DARK_BYTES
   const picked = [...WASTE].sort(() => rnd() - 0.5).slice(0, empty ? 0 : 2 + Math.floor(rnd() * 3))
   const items = picked.map((w) => ({ category: w.code, quantity: 1 + Math.floor(rnd() * 5), avg_confidence: Math.round((0.72 + rnd() * 0.26) * 100) / 100 }))
   const total = items.reduce((n, i) => n + i.quantity, 0)
-  const points = items.reduce((n, i) => n + i.quantity * (WASTE.find((w) => w.code === i.category)?.points_per_item ?? 1), 0)
-  const xp = total * 4
-  const result: WasteLogResult = { id: nextId(), image_url: URL.createObjectURL(file), created_at: iso(), total_items: total, xp_earned: xp, points_earned: points, items }
+  const itemPoints = items.reduce((n, i) => n + i.quantity * (WASTE.find((w) => w.code === i.category)?.points_per_item ?? 1), 0)
+  const bonus = total > 0 && !scannedToday(s)
+  const xp = total === 0 ? 0 : SCAN_BASE_XP + total * SCAN_ITEM_XP + (bonus ? SCAN_DAILY_BONUS_XP : 0)
+  const points = total === 0 ? 0 : SCAN_BASE_POINTS + itemPoints * 2 + (bonus ? SCAN_DAILY_BONUS_POINTS : 0)
+  const result: WasteLogResult = { id: nextId(), image_url: URL.createObjectURL(file), created_at: iso(), total_items: total, xp_earned: xp, points_earned: points, items, daily_bonus: bonus }
   if (total > 0) {
-    award(s, xp, points, 'Scan sampah', { type: 'scan', title: 'Scan sampah', detail: `${total} item terdeteksi` })
+    award(s, xp, points, 'Scan sampah', { type: 'scan', title: 'Scan sampah', detail: `${total} item terdeteksi${bonus ? ' · bonus harian' : ''}` })
     items.forEach((i) => s.waste.push({ at: iso(), category: i.category, quantity: i.quantity }))
     s.scans += 1
   }
   s.wasteLogs.unshift(result)
   return result
+}
+
+/**
+ * Demo deteksi realtime: TIDAK memakai model sungguhan. Menghasilkan kotak yang bergeser pelan supaya UI bisa diuji;
+ * hasil asli datang dari endpoint ML. Frame gelap/tertutup tidak mendeteksi apa pun.
+ */
+export async function detectWaste(frame: Blob, signal?: AbortSignal): Promise<WasteDetection[]> {
+  await sleep(180, signal)
+  if (frame.size < 2_500) return []
+  const t = Date.now()
+  const group = Math.floor(t / 5000)
+  const count = 1 + (group % 3)
+  return Array.from({ length: count }, (_, i) => {
+    const w = 0.2 + ((group + i) % 3) * 0.04
+    const h = w * 1.1
+    const x = 0.12 + ((i * 0.31 + group * 0.07) % 0.6) + Math.sin(t / 900 + i) * 0.012
+    const y = 0.25 + ((i * 0.17 + group * 0.05) % 0.35) + Math.cos(t / 1100 + i) * 0.012
+    return {
+      category: WASTE[(group + i * 2) % WASTE.length].code,
+      confidence: Math.round((0.78 + ((group * 7 + i * 3) % 20) / 100) * 100) / 100,
+      box: [x, y, w, h] as [number, number, number, number],
+    }
+  })
 }
 
 export async function getWasteLogs(page: number, perPage = 6): Promise<Paged<WasteLogResult>> {
@@ -344,6 +382,35 @@ export async function getLeaderboard(period: 'weekly' | 'all'): Promise<Leaderbo
     .sort((a, b) => b.xp - a.xp)
     .map((r, i): LeaderboardRow => ({ ...r, rank: i + 1 }))
   return { rows: rows.slice(0, 50), me: rows.find((r) => r.is_me)! }
+}
+
+// ---------- modul pengantar (refleksi diri) ----------
+const MODULES: Omit<LevelModule, 'completed' | 'answers'>[] = [
+  { level: 1, title: 'Mengenal kebiasaanku', intro: 'Sebelum mulai, lihat dulu kebiasaan harianmu. Tidak ada jawaban benar atau salah.', questions: ['Kebiasaan apa yang paling sering kamu lakukan dan menghasilkan sampah?', 'Apa alasan utamamu bergabung di EcoHabbit?', 'Satu kebiasaan kecil apa yang ingin kamu ubah minggu ini?'] },
+  { level: 2, title: 'Jejak sampahku', intro: 'Mulai perhatikan ke mana sampahmu pergi setelah dibuang.', questions: ['Jenis sampah apa yang paling banyak kamu hasilkan dalam sehari?', 'Apa yang membuatmu malas memilah sampah, jika ada?', 'Bagaimana caramu memastikan sampah terpilah dengan benar di rumah?'] },
+  { level: 3, title: 'Dari diriku ke lingkungan', intro: 'Kebiasaan pribadimu mulai berdampak. Saatnya melihat gambaran yang lebih besar.', questions: ['Dampak apa yang sudah kamu rasakan sejak mengubah kebiasaan?', 'Siapa di sekitarmu yang bisa kamu ajak ikut berubah?', 'Tantangan terbesar apa yang kamu hadapi dalam menjaga konsistensi?'] },
+  { level: 4, title: 'Mengajak orang lain', intro: 'Di level ini tantangan makin berat dan melibatkan orang lain.', questions: ['Bagaimana caramu mengajak orang lain tanpa terkesan menggurui?', 'Kegiatan komunitas seperti apa yang ingin kamu adakan?', 'Apa yang akan kamu lakukan jika ajakanmu ditolak?'] },
+  { level: 5, title: 'Warisan hijau', intro: 'Level tertinggi. Renungkan perjalananmu dan apa yang ingin kamu tinggalkan.', questions: ['Perubahan terbesar apa yang kamu alami sejak level 1?', 'Kebiasaan mana yang sudah menjadi bagian dirimu?', 'Apa yang ingin kamu wariskan kepada lingkungan dan orang di sekitarmu?'] },
+]
+const reflections = new Map<number, Record<number, string[]>>()
+
+export async function getLevelModules(): Promise<LevelModule[]> {
+  await sleep(250)
+  const done = reflections.get(me().id) ?? {}
+  return MODULES.map((m) => ({ ...m, completed: !!done[m.level], answers: done[m.level] ?? null }))
+}
+
+export async function saveReflection(level: number, answers: string[]): Promise<LevelModule> {
+  await sleep(450)
+  const user = me()
+  const m = MODULES.find((x) => x.level === level)
+  if (!m) throw new ApiError(404, 'Modul tidak ditemukan.')
+  if (levelFor(stateFor(user.id).xp).level < level) throw new ApiError(403, `Modul ini terbuka mulai level ${level}.`)
+  if (answers.length !== m.questions.length || answers.some((a) => a.trim().length < 5)) throw new ApiError(422, 'Data yang dikirim belum valid.', { answers: ['Isi semua pertanyaan minimal 5 karakter.'] })
+  const done = reflections.get(user.id) ?? {}
+  done[level] = answers.map((a) => a.trim())
+  reflections.set(user.id, done)
+  return { ...m, completed: true, answers: done[level] }
 }
 
 // ---------- reward ----------
