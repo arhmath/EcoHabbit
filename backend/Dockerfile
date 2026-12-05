@@ -1,23 +1,11 @@
-FROM php:8.3-fpm-alpine
+FROM php:8.4-fpm-alpine
 
-# Install system dependencies & PHP extensions
-RUN apk add --no-cache \
-    nginx \
-    supervisor \
-    curl \
-    zip \
-    unzip \
-    git \
-    libpng-dev \
-    libjpeg-turbo-dev \
-    freetype-dev \
-    libzip-dev \
-    icu-dev \
-    postgresql-dev \
-    oniguruma-dev \
-    $PHPIZE_DEPS \
-    && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install -j$(nproc) \
+# Gunakan prebuilt PHP extension installer (jauh lebih cepat daripada compile manual)
+COPY --from=mlocati/php-extension-installer:latest /usr/bin/install-php-extensions /usr/local/bin/
+
+# Install Nginx, Supervisor, dan ekstensi PHP via prebuilt binaries
+RUN apk add --no-cache nginx supervisor curl zip unzip \
+    && install-php-extensions \
         pdo_mysql \
         pdo_pgsql \
         mbstring \
@@ -28,12 +16,8 @@ RUN apk add --no-cache \
         zip \
         intl \
         opcache \
-    && pecl install redis \
-    && docker-php-ext-enable redis \
-    && apk del $PHPIZE_DEPS
-
-# Install Composer
-COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+        redis \
+        @composer
 
 WORKDIR /var/www/html
 
