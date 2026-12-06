@@ -25,7 +25,7 @@ api.interceptors.response.use(
   (error: AxiosError) => {
     const err = toApiError(error)
     // 401 pada login/register berarti kredensial salah, bukan sesi habis.
-    const isAuthCall = /\/auth\/(login|register)$/.test(error.config?.url ?? '')
+    const isAuthCall = /\/(login|register)$/.test(error.config?.url ?? '')
     if (err.status === 401 && !isAuthCall) onUnauthorized()
     return Promise.reject(err)
   },
