@@ -11,8 +11,7 @@ return new class extends Migration
         Schema::create('waste_detections', function (Blueprint $table) {
             $table->id();
             $table->foreignId('submission_id')->constrained('waste_submissions')->cascadeOnDelete();
-            // TODO: samakan daftar enum dengan ERD final
-            $table->enum('waste_class', ['kertas', 'plastik', 'kaca', 'kardus', 'logam', 'organik', 'lainnya']);
+            $table->enum('waste_class', ['kertas', 'plastik', 'kaca', 'kardus', 'organik', 'lainnya']);
             $table->unsignedInteger('quantity')->default(1);
             $table->decimal('confidence', 5, 4)->nullable();
             $table->boolean('is_corrected')->default(false);

@@ -23,6 +23,16 @@ export interface Level {
   min_xp: number
 }
 
+/** Modul pengantar tiap level: refleksi diri yang diisi user sebelum mengerjakan tantangan level tersebut. */
+export interface LevelModule {
+  level: number
+  title: string
+  intro: string
+  questions: string[]
+  completed: boolean
+  answers: string[] | null
+}
+
 export interface Profile extends User {
   level: number
   level_name: string
@@ -87,6 +97,15 @@ export interface WasteLogResult {
   xp_earned: number
   points_earned: number
   items: { category: WasteCode; quantity: number; avg_confidence: number }[]
+  /** True bila scan ini adalah scan pertama hari ini yang berhasil (dapat bonus harian dari server). */
+  daily_bonus?: boolean
+}
+
+/** Satu objek sampah hasil deteksi realtime pada satu frame kamera. `box` = [x, y, lebar, tinggi], ternormalisasi 0..1 terhadap frame. */
+export interface WasteDetection {
+  category: WasteCode
+  confidence: number
+  box: [number, number, number, number]
 }
 
 export interface DashboardSummary {
@@ -94,6 +113,8 @@ export interface DashboardSummary {
   missions_today: Mission[]
   streak_week: { date: string; active: boolean }[]
   totals: { missions_verified: number; waste_items: number }
+  /** True bila user sudah punya scan yang berhasil hari ini (WIB). */
+  scan_today: boolean
 }
 
 export interface ActivityCharts {

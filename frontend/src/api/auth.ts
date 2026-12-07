@@ -6,13 +6,13 @@ const mock = () => import('../mocks/auth')
 
 export async function login(body: LoginRequest): Promise<AuthPayload> {
   if (useMock) return (await mock()).mockLogin(body)
-  const { data } = await api.post<ApiEnvelope<AuthPayload>>('/auth/login', body)
+  const { data } = await api.post<ApiEnvelope<AuthPayload>>('/login', body)
   return data.data
 }
 
 export async function register(body: RegisterRequest): Promise<AuthPayload> {
   if (useMock) return (await mock()).mockRegister(body)
-  const { data } = await api.post<ApiEnvelope<AuthPayload>>('/auth/register', body)
+  const { data } = await api.post<ApiEnvelope<AuthPayload>>('/register', body)
   return data.data
 }
 
@@ -24,5 +24,5 @@ export async function fetchMe(): Promise<User> {
 
 export async function logout(): Promise<void> {
   if (useMock) return
-  await api.post('/auth/logout')
+  await api.post('/logout')
 }

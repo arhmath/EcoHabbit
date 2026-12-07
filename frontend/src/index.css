@@ -17,6 +17,9 @@
 }
 
 html { background: var(--color-ink); color: var(--color-mist); }
+/* Versi aplikasi: tanpa kilat sentuh, tanpa bounce halaman, dan tombol tidak memicu zoom dobel-ketuk. */
+html { -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none; -webkit-text-size-adjust: 100%; }
+button, a, label, select, summary { touch-action: manipulation; }
 body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }

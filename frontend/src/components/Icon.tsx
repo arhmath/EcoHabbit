@@ -30,6 +30,9 @@ const paths = {
   refresh: <path d="M20 12a8 8 0 10-2.3 5.7M20 5v5h-5" />,
   image: <><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="9" cy="10" r="1.5" /><path d="M21 16l-5-5-8 8" /></>,
   edit: <path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" />,
+  book: <path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2zM4 19V5M9 7h6M9 11h6" />,
+  star: <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" />,
+  more: <><circle cx="5" cy="12" r="1.5" /><circle cx="12" cy="12" r="1.5" /><circle cx="19" cy="12" r="1.5" /></>,
   recycle: <path d="M7 19H4l2-4M4 19l3-5M17 19h3l-2-4M20 19l-3-5M12 4l-3 5h6zM9 9l-3 5M15 9l3 5" />,
 } satisfies Record<string, ReactNode>
 

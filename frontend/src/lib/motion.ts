@@ -1,4 +1,4 @@
-import type { RefObject } from 'react'
+import { useEffect, useRef, type RefObject } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
@@ -39,3 +39,17 @@ export function magnetic(el: HTMLElement, strength = 0.35) {
 }
 
 export { gsap, ScrollTrigger }
+
+/** Perangkat dengan mouse sungguhan dan tanpa reduced motion. Di layar sentuh (aplikasi mobile) efek kursor dimatikan. */
+export const canHover = () => window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches
+
+/** Ref yang membuat elemen sedikit tertarik ke kursor. Tidak aktif di layar sentuh. */
+export function useMagnetic<T extends HTMLElement>(strength = 0.25) {
+  const ref = useRef<T>(null)
+  useEffect(() => {
+    const el = ref.current
+    if (!el || !canHover()) return
+    return magnetic(el, strength)
+  }, [strength])
+  return ref
+}

@@ -2,8 +2,8 @@
 // Path dan bentuk respons mengikuti kontrak awal SRS 4.3 yang masih [USULAN]; sesuaikan setelah disepakati dengan Backend (Q-12).
 import type { ApiEnvelope, User } from '../types/api'
 import type {
-  ActivityCharts, AdminStats, AdminUser, Challenge, DashboardSummary, EventItem, EventsPayload, HistoryItem, Leaderboard, Level, Mission, Paged,
-  PointTransaction, Profile, Redemption, Reward, Submission, WasteCategory, WasteLogResult,
+  ActivityCharts, AdminStats, AdminUser, Challenge, DashboardSummary, EventItem, EventsPayload, HistoryItem, Leaderboard, Level, LevelModule, Mission, Paged,
+  PointTransaction, Profile, Redemption, Reward, Submission, WasteCategory, WasteDetection, WasteLogResult,
 } from '../types/domain'
 import { api } from './client'
 import { run } from './mode'
@@ -26,6 +26,9 @@ const form = (fields: Record<string, string | Blob | number | null | undefined>)
 // ----- profil dan dashboard -----
 export const getProfile = () => run((m) => m.getProfile(), () => get<Profile>('/me'))
 export const getLevels = () => run((m) => m.getLevels(), () => get<Level[]>('/levels'))
+export const getLevelModules = () => run((m) => m.getLevelModules(), () => get<LevelModule[]>('/levels/modules'))
+export const saveReflection = (level: number, answers: string[]) =>
+  run((m) => m.saveReflection(level, answers), () => send<LevelModule>('put', `/levels/${level}/reflection`, { answers }))
 export const updateProfile = (patch: { name?: string; avatar_url?: string | null }) => run((m) => m.updateProfile(patch), () => send<User>('patch', '/me', patch))
 export const getDashboardSummary = () => run((m) => m.getDashboardSummary(), () => get<DashboardSummary>('/dashboard/summary'))
 export const getActivityCharts = () => run((m) => m.getActivityCharts(), () => get<ActivityCharts>('/dashboard/activity', { range: '7d' }))
@@ -42,6 +45,12 @@ export const getSubmission = (id: number) => run((m) => m.getSubmission(id), () 
 export const getWasteCategories = () => run((m) => m.getWasteCategories(), () => get<WasteCategory[]>('/waste-categories'))
 export const createWasteLog = (file: File, signal?: AbortSignal) =>
   run((m) => m.createWasteLog(file, signal), () => send<WasteLogResult>('post', '/waste-logs', form({ photo: file }), signal))
+/**
+ * Deteksi realtime per frame kamera (tanpa memberi XP). Hanya untuk umpan balik visual di layar kamera;
+ * perhitungan resmi dan XP tetap lewat createWasteLog. Kontrak ini [USULAN], sepakati dengan tim ML/Backend.
+ */
+export const detectWaste = (frame: Blob, signal?: AbortSignal) =>
+  run((m) => m.detectWaste(frame, signal), () => send<WasteDetection[]>('post', '/waste-logs/detect', form({ frame }), signal))
 export const getWasteLogs = (page: number) => run((m) => m.getWasteLogs(page), () => getPaged<WasteLogResult>('/waste-logs', { page }))
 export const getWasteLog = (id: number) => run((m) => m.getWasteLog(id), () => get<WasteLogResult>(`/waste-logs/${id}`))
 

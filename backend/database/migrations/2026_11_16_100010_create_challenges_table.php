@@ -13,8 +13,7 @@ return new class extends Migration
             $table->foreignId('level_id')->constrained('levels')->restrictOnDelete();
             $table->string('title');
             $table->text('description')->nullable();
-            // TODO: samakan daftar enum dengan ERD final
-            $table->enum('target_waste_class', ['kertas', 'plastik', 'kaca', 'kardus', 'logam', 'organik', 'lainnya'])->nullable();
+            $table->enum('target_waste_class', ['kertas', 'plastik', 'kaca', 'kardus', 'organik', 'lainnya'])->nullable();
             $table->unsignedInteger('target_count')->default(1);
             $table->unsignedInteger('xp_reward')->default(0);
             $table->unsignedInteger('point_reward')->default(0);

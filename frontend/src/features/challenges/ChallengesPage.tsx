@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react'
-import { getMissions, getSubmission, submitMission } from '../../api/resources'
+import { useState } from 'react'
+import { getDashboardSummary, getMissions, getSubmission, submitMission } from '../../api/resources'
 import { toApiError } from '../../api/errors'
 import Icon from '../../components/Icon'
 import { Btn } from '../../components/ui/Btn'
@@ -10,18 +10,19 @@ import Pill, { StatusPill } from '../../components/ui/Pill'
 import { Async, Skeleton } from '../../components/ui/States'
 import { toast } from '../../components/ui/Toast'
 import { invalidate, useResource } from '../../hooks/useResource'
-import { compressImage, ImageError, validateImage } from '../../lib/image'
 import type { Mission, Submission } from '../../types/domain'
+import CameraCapture from '../camera/CameraCapture'
+import ScanCard from '../scan/ScanCard'
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
-// CH-01..CH-08: daftar misi, terkunci, kirim bukti foto (kompres), status verifikasi, modal level-up.
+// CH-01..CH-08: daftar misi, terkunci, kirim bukti foto langsung dari kamera (tanpa galeri), status verifikasi, modal level-up.
 export default function ChallengesPage() {
   const res = useResource('missions', getMissions)
+  const summary = useResource('dashboard:summary', getDashboardSummary)
   const [busy, setBusy] = useState<number | null>(null)
   const [levelUp, setLevelUp] = useState<string | null>(null)
-  const pick = useRef<Mission | null>(null)
-  const input = useRef<HTMLInputElement>(null)
+  const [cameraFor, setCameraFor] = useState<Mission | null>(null)
 
   const refresh = () => invalidate('missions', 'dashboard', 'profile', 'history', 'leaderboard')
 
@@ -35,7 +36,7 @@ export default function ChallengesPage() {
   const send = async (m: Mission, file: File | null) => {
     setBusy(m.id)
     try {
-      let s = await submitMission(m.id, file ? await compressImage(file) : null)
+      let s = await submitMission(m.id, file)
       for (let i = 0; s.status === 'pending' && i < 20; i++) {
         await wait(1200)
         s = await getSubmission(s.id)
@@ -43,36 +44,25 @@ export default function ChallengesPage() {
       finish(m, s)
       if (s.status === 'pending') toast.info('Verifikasi masih berjalan. Cek lagi sebentar.')
     } catch (e) {
-      toast.err(e instanceof ImageError ? e.message : toApiError(e).message)
+      toast.err(toApiError(e).message)
     } finally {
       setBusy(null)
       refresh()
     }
   }
 
-  const onFile = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    e.target.value = ''
-    const m = pick.current
-    if (!file || !m) return
-    try {
-      validateImage(file)
-    } catch (err) {
-      return toast.err((err as Error).message)
-    }
-    void send(m, file)
-  }
-
   const act = (m: Mission) => {
     if (m.verification === 'none') return void send(m, null)
-    pick.current = m
-    input.current?.click()
+    setCameraFor(m)
   }
 
   return (
     <>
-      <PageHeader eyebrow="Misi" title="Misi harian" note="Selesaikan misi, kirim bukti, dapatkan XP dan poin." />
-      <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" capture="environment" hidden onChange={onFile} />
+      <PageHeader eyebrow="Misi" title="Misi & scan" note="Scan sampah dengan kamera dan kerjakan misi harian di satu tempat. Semua foto diambil langsung dari kamera." />
+      <div className="mb-8">
+        <ScanCard scannedToday={summary.data?.scan_today} />
+      </div>
+      <h2 className="rise mb-4 font-display text-2xl font-extrabold">Misi harian</h2>
       <Async res={res} skeleton={<div className="grid gap-5 md:grid-cols-2">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-44" />)}</div>}>
         {(list) => (
           <ul className="grid gap-5 md:grid-cols-2">
@@ -95,7 +85,7 @@ export default function ChallengesPage() {
                       <p className="text-sm font-bold">+{m.xp_reward} XP · +{m.points_reward} poin</p>
                       <Btn small variant="zest" disabled={disabled} loading={busy === m.id} onClick={() => act(m)}>
                         <Icon name={m.verification === 'photo' ? 'camera' : 'check'} className="size-4" />
-                        {m.quota_left <= 0 && !m.locked ? 'Kuota habis' : m.verification === 'photo' ? (m.today_status === 'rejected' ? 'Kirim ulang' : 'Kirim foto') : 'Selesai'}
+                        {m.quota_left <= 0 && !m.locked ? 'Kuota habis' : m.verification === 'photo' ? (m.today_status === 'rejected' ? 'Foto ulang' : 'Buka kamera') : 'Selesai'}
                       </Btn>
                     </div>
                   </Card>
@@ -105,6 +95,17 @@ export default function ChallengesPage() {
           </ul>
         )}
       </Async>
+      <CameraCapture
+        open={cameraFor !== null}
+        title={cameraFor?.title ?? 'Foto misi'}
+        hint={cameraFor?.criteria}
+        onClose={() => setCameraFor(null)}
+        onCapture={(photo) => {
+          const m = cameraFor
+          setCameraFor(null)
+          if (m) void send(m, photo)
+        }}
+      />
       <Modal open={levelUp !== null} onClose={() => setLevelUp(null)} title="Naik level!">
         <p className="text-lg">Tanamanmu tumbuh menjadi <b>{levelUp}</b>.</p>
         <Btn className="mt-5" variant="zest" onClick={() => setLevelUp(null)}>Lanjut</Btn>
