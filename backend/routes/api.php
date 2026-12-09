@@ -1,10 +1,11 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\ChallengeController;
+use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\LeaderboardController;
 use App\Http\Controllers\Api\V1\LevelController;
 use App\Http\Controllers\Api\V1\ProfileController;
-use App\Http\Controllers\Api\V1\ChallengeController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
@@ -29,9 +30,13 @@ Route::prefix('v1')->group(function () {
         Route::post('/challenges/{challenge}/join', [ChallengeController::class, 'join'])->name('challenges.join');
         Route::post('/challenges/{challenge}/complete', [ChallengeController::class, 'complete'])->name('challenges.complete');
 
+        Route::get('/dashboard/summary', [DashboardController::class, 'summary'])->name('dashboard.summary');
+        Route::get('/dashboard/activity', [DashboardController::class, 'activity'])->name('dashboard.activity');
+
         // Khusus admin
         Route::middleware('role:admin')->prefix('admin')->group(function () {
             Route::get('/ping', fn () => response()->json(['message' => 'pong, admin']));
+            Route::get('/stats', [DashboardController::class, 'adminStats'])->name('admin.stats');
         });
     });
 });
