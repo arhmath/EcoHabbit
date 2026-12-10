@@ -15,6 +15,7 @@ class UserResource extends JsonResource
             'name'           => $this->name,
             'email'          => $this->email,
             'role'           => $this->role,
+            'is_active'      => (bool) ($this->is_active ?? true),
             'total_xp'       => $this->total_xp,
             'points_balance' => $this->points_balance,
             // Kolom avatar_url menyimpan path relatif (mis. avatars/abc.jpg); di sini diubah jadi URL lengkap
