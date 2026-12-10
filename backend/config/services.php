@@ -35,4 +35,16 @@ return [
         ],
     ],
 
+    'yolo' => [
+        'url'     => env('YOLO_SERVICE_URL', 'http://localhost:8001'),
+        'timeout' => (int) env('YOLO_TIMEOUT', 15),
+    ],
+
+    'gemma' => [
+        'api_key'  => env('GEMINI_API_KEY'),
+        'model'    => env('GEMMA_MODEL', 'gemma-4-31b-it'),
+        'base_url' => env('GEMINI_BASE_URL', 'https://generativelanguage.googleapis.com/v1beta'),
+        'timeout'  => (int) env('GEMMA_TIMEOUT', 20),
+    ],
+
 ];

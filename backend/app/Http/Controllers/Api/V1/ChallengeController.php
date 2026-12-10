@@ -6,7 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\ChallengeResource;
 use App\Models\Challenge;
 use App\Models\UserChallenge;
+use App\Models\WasteSubmission;
 use App\Services\GamificationService;
+use App\Services\VisionVerificationService;
+use App\Services\WasteStorageService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -85,22 +88,45 @@ class ChallengeController extends Controller
     }
 
     /**
-     * Menyelesaikan misi kebiasaan umum (non-scan sampah) dan mengklaim reward.
+     * Menyelesaikan misi kebiasaan (foto diverifikasi Gemma 4 atau tanpa foto) dan mengklaim reward.
      */
     public function complete(
         Request $request,
         Challenge $challenge,
-        GamificationService $gamification
+        GamificationService $gamification,
+        WasteStorageService $storage,
+        VisionVerificationService $vision
     ): JsonResponse {
-        if ($challenge->target_waste_class !== null) {
+        $verification = $challenge->verification ?? ($challenge->target_waste_class !== null ? 'yolo' : 'none');
+
+        if ($verification === 'yolo' || $challenge->target_waste_class !== null) {
             return response()->json([
                 'message' => 'Misi kategori sampah harus diselesaikan melalui fitur Scan Sampah.',
             ], 422);
         }
 
         $user = $request->user();
+        $photoKey = null;
 
-        return DB::transaction(function () use ($user, $challenge, $gamification) {
+        if ($verification === 'photo') {
+            $request->validate([
+                'photo' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            ]);
+
+            $file = $request->file('photo');
+            $check = $vision->verifyHabitPhoto($file, $challenge->title, $challenge->criteria ?: $challenge->description);
+
+            if (! $check['verified']) {
+                return response()->json([
+                    'message' => $check['reason'],
+                    'reason'  => $check['reason'],
+                ], 422);
+            }
+
+            $photoKey = $storage->storeScanPhoto($file, $user->id, 'challenge-proofs');
+        }
+
+        return DB::transaction(function () use ($user, $challenge, $gamification, $photoKey) {
             $userChallenge = UserChallenge::where('user_id', $user->id)
                 ->where('challenge_id', $challenge->id)
                 ->lockForUpdate()
@@ -116,6 +142,19 @@ class ChallengeController extends Controller
 
             if ($userChallenge->status === 'expired') {
                 return response()->json(['message' => 'Waktu pengerjaan misi sudah habis.'], 422);
+            }
+
+            if ($photoKey !== null) {
+                WasteSubmission::create([
+                    'user_id'      => $user->id,
+                    'challenge_id' => $challenge->id,
+                    'image_key'    => $photoKey,
+                    'status'       => 'confirmed',
+                    'xp_awarded'   => 0,
+                    'points_awarded' => 0,
+                    'submitted_at' => now(),
+                    'confirmed_at' => now(),
+                ]);
             }
 
             $userChallenge->progress = $challenge->target_count;
