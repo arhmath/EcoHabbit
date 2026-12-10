@@ -14,6 +14,10 @@ class Challenge extends Model
         'level_id',
         'title',
         'description',
+        'category',
+        'criteria',
+        'verification',
+        'daily_quota',
         'target_waste_class',
         'target_count',
         'xp_reward',
@@ -28,6 +32,7 @@ class Challenge extends Model
     protected function casts(): array
     {
         return [
+            'daily_quota'  => 'integer',
             'target_count' => 'integer',
             'xp_reward'    => 'integer',
             'point_reward' => 'integer',
