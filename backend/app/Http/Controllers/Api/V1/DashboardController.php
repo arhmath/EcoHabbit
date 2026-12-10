@@ -42,6 +42,7 @@ class DashboardController extends Controller
             ->whereHas('user', fn ($q) => $q->where('role', 'user'))
             ->count()
             + WasteSubmission::where('status', 'confirmed')
+                ->whereNull('challenge_id')
                 ->whereHas('user', fn ($q) => $q->where('role', 'user'))
                 ->count();
 
@@ -109,11 +110,12 @@ class DashboardController extends Controller
 
         $missionsVerified = UserChallenge::where('user_id', $user->id)
             ->where('status', 'completed')
-            ->count()
-            + WasteSubmission::where('user_id', $user->id)
-                ->where('status', 'confirmed')
-                ->whereNotNull('challenge_id')
-                ->count();
+            ->count();
+
+        $scanToday = WasteSubmission::where('user_id', $user->id)
+            ->where('status', 'confirmed')
+            ->whereBetween('confirmed_at', [$todayWib->startOfDay()->utc(), $todayWib->endOfDay()->utc()])
+            ->exists();
 
         $wasteItems = (int) WasteDetection::whereHas(
             'submission',
@@ -142,6 +144,7 @@ class DashboardController extends Controller
                 ],
                 'missions_today' => ChallengeResource::collection($missionsToday)->resolve(),
                 'streak_week'    => $streakWeek,
+                'scan_today'     => $scanToday,
                 'totals'         => [
                     'missions_verified' => $missionsVerified,
                     'waste_items'       => $wasteItems,

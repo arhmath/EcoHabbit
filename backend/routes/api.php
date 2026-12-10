@@ -1,11 +1,13 @@
 <?php
 
+use App\Http\Controllers\Api\V1\AdminChallengeController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\ChallengeController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\LeaderboardController;
 use App\Http\Controllers\Api\V1\LevelController;
 use App\Http\Controllers\Api\V1\ProfileController;
+use App\Http\Controllers\Api\V1\WasteScanController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
@@ -30,6 +32,9 @@ Route::prefix('v1')->group(function () {
         Route::post('/challenges/{challenge}/join', [ChallengeController::class, 'join'])->name('challenges.join');
         Route::post('/challenges/{challenge}/complete', [ChallengeController::class, 'complete'])->name('challenges.complete');
 
+        Route::post('/scans', [WasteScanController::class, 'store'])->name('scans.store');
+        Route::post('/scans/{submission}/confirm', [WasteScanController::class, 'confirm'])->name('scans.confirm');
+
         Route::get('/dashboard/summary', [DashboardController::class, 'summary'])->name('dashboard.summary');
         Route::get('/dashboard/activity', [DashboardController::class, 'activity'])->name('dashboard.activity');
 
@@ -37,6 +42,14 @@ Route::prefix('v1')->group(function () {
         Route::middleware('role:admin')->prefix('admin')->group(function () {
             Route::get('/ping', fn () => response()->json(['message' => 'pong, admin']));
             Route::get('/stats', [DashboardController::class, 'adminStats'])->name('admin.stats');
+
+            Route::get('/challenges', [AdminChallengeController::class, 'index'])->name('admin.challenges.index');
+            Route::post('/challenges', [AdminChallengeController::class, 'store'])->name('admin.challenges.store');
+            Route::put('/challenges/{challenge}', [AdminChallengeController::class, 'update'])->name('admin.challenges.update');
+            Route::patch('/challenges/{challenge}/toggle', [AdminChallengeController::class, 'toggle'])->name('admin.challenges.toggle');
+
+            Route::get('/users', [AdminChallengeController::class, 'users'])->name('admin.users.index');
+            Route::patch('/users/{user}/status', [AdminChallengeController::class, 'updateUserStatus'])->name('admin.users.status');
         });
     });
 });
