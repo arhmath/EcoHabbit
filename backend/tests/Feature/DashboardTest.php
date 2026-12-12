@@ -319,7 +319,7 @@ class DashboardTest extends TestCase
             ->assertJsonCount(1, 'data.missions_today')
             ->assertJsonPath('data.missions_today.0.title', 'Misi Level 1')
             ->assertJsonCount(7, 'data.streak_week')
-            ->assertJsonPath('data.totals.missions_verified', 2) // 1 user_challenge + 1 scan dengan challenge_id != null
+            ->assertJsonPath('data.totals.missions_verified', 1) // hanya hitung user_challenge completed (hindari double counting)
             ->assertJsonPath('data.totals.waste_items', 5); // 3 kardus + 2 kaca
 
         $streakWeek = $response->json('data.streak_week');

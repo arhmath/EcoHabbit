@@ -48,6 +48,10 @@ class AuthController extends Controller
             return response()->json(['message' => 'Email atau password salah.'], 401);
         }
 
+        if ($user->is_active === false) {
+            return response()->json(['message' => 'Akun Anda dinonaktifkan oleh admin.'], 403);
+        }
+
         $token = $user->createToken($request->input('device_name', 'api'))->plainTextToken;
 
         return response()->json([
