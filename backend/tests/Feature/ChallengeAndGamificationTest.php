@@ -32,6 +32,7 @@ class ChallengeAndGamificationTest extends TestCase
             'level_id'           => 1,
             'title'              => 'Bawa Tumbler Pribadi',
             'description'        => 'Hindari botol plastik sekali pakai',
+            'verification'       => 'none',
             'target_waste_class' => null,
             'target_count'       => 1,
             'xp_reward'          => 120,
