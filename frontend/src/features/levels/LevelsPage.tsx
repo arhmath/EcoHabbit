@@ -129,7 +129,7 @@ export default function LevelsPage() {
                           {current ? <Pill tone="leaf">Level saat ini</Pill> : reached ? <Pill tone="soft">Tercapai</Pill> : <Pill tone="white"><Icon name="lock" className="size-3.5" /> Terkunci</Pill>}
                         </div>
 
-                        <div className="mt-4 flex items-center gap-2 text-sm font-semibold" role="img" aria-label={`Tingkat kesulitan: ${DIFFICULTY[l.level - 1]}`}>
+                        <div className="mt-4 flex flex-wrap items-center gap-2 text-sm font-semibold" role="img" aria-label={`Tingkat kesulitan: ${DIFFICULTY[l.level - 1]}`}>
                           <span>Kesulitan</span>
                           <span aria-hidden="true" className="flex gap-1">
                             {DIFFICULTY.map((_, k) => <span key={k} className={`h-2.5 w-6 rounded-full border-2 border-leaf ${k <= i ? 'bg-leaf' : 'bg-white'}`} />)}
@@ -138,7 +138,7 @@ export default function LevelsPage() {
                         </div>
 
                         <div className="mt-4 grid gap-4 md:grid-cols-2">
-                          <div>
+                          <div className="min-w-0">
                             <p className="font-display font-bold">Misi yang terbuka</p>
                             {unlocked.length === 0 ? (
                               <p className="mt-1 text-sm text-leaf/70">Belum ada misi khusus di level ini.</p>

@@ -18,10 +18,10 @@ export default function Modal({ open, onClose, title, children }: { open: boolea
       aria-labelledby={titleId}
       onClose={onClose}
       onClick={(e) => e.target === ref.current && onClose()}
-      className="m-auto max-h-[92vh] w-[min(92vw,34rem)] overflow-y-auto rounded-3xl border-2 border-leaf bg-white p-0 text-leaf shadow-[10px_10px_0_0_var(--color-zest)] backdrop:bg-ink/60"
+      className="m-auto max-h-[92dvh] w-[min(92vw,34rem)] overflow-y-auto rounded-3xl border-2 border-leaf bg-white p-0 text-leaf shadow-[10px_10px_0_0_var(--color-zest)] backdrop:bg-ink/60"
     >
       {open && (
-        <div className="anim-rise p-6 md:p-8">
+        <div className="anim-rise p-5 sm:p-6 md:p-8">
           <div className="mb-5 flex items-start justify-between gap-4">
             <h2 id={titleId} className="font-display text-2xl font-extrabold tracking-tight">
               {title}

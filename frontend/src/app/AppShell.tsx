@@ -115,13 +115,13 @@ export default function AppShell() {
 
       <nav aria-label="Menu utama" className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 flex justify-around rounded-full border-2 border-leaf bg-white p-1.5 shadow-[4px_4px_0_0_var(--color-leaf)] lg:hidden">
         {bar.map(([to, label, icon]) => (
-          <NavLink key={to} to={to} end className={({ isActive }) => `flex min-h-12 min-w-14 flex-1 flex-col items-center justify-center rounded-full px-1 text-[0.7rem] font-bold transition-[background-color,scale] duration-150 active:scale-90 ${isActive ? 'bg-leaf text-white' : ''}`}>
+          <NavLink key={to} to={to} end className={({ isActive }) => `flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center rounded-full px-1 text-[0.68rem] font-bold transition-[background-color,scale] duration-150 active:scale-90 sm:text-[0.7rem] ${isActive ? 'bg-leaf text-white' : ''}`}>
             <Icon name={icon} className="size-5" />
-            {label}
+            <span className="truncate max-w-full">{label}</span>
           </NavLink>
         ))}
         {overflow && (
-          <button type="button" aria-expanded={sheet} onClick={() => setSheet((v) => !v)} className={`flex min-h-12 min-w-14 flex-1 flex-col items-center justify-center rounded-full px-1 text-[0.7rem] font-bold transition-[background-color,scale] duration-150 active:scale-90 ${moreActive || sheet ? 'bg-leaf text-white' : ''}`}>
+          <button type="button" aria-expanded={sheet} onClick={() => setSheet((v) => !v)} className={`flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center rounded-full px-1 text-[0.68rem] font-bold transition-[background-color,scale] duration-150 active:scale-90 sm:text-[0.7rem] ${moreActive || sheet ? 'bg-leaf text-white' : ''}`}>
             <Icon name="more" className="size-5" />
             Lainnya
           </button>

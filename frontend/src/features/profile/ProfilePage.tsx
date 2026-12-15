@@ -58,7 +58,7 @@ export default function ProfilePage() {
                   <ProgressBar label="Progres XP" value={p.xp - p.level_min_xp} max={p.next_level_xp == null ? 1 : p.next_level_xp - p.level_min_xp} />
                   <dl className="grid grid-cols-2 gap-3 text-sm">
                     {([['Total XP', p.xp], ['Saldo poin', p.points], ['Streak saat ini', p.streak_current], ['Streak terpanjang', p.streak_longest]] as const).map(([k, v]) => (
-                      <div key={k} className="rounded-2xl border-2 border-leaf bg-white p-3"><dt className="font-semibold text-leaf/70">{k}</dt><dd className="font-display text-2xl font-extrabold">{num(v)}</dd></div>
+                      <div key={k} className="min-w-0 rounded-2xl border-2 border-leaf bg-white p-3"><dt className="font-semibold text-leaf/70">{k}</dt><dd className="font-display text-xl font-extrabold sm:text-2xl">{num(v)}</dd></div>
                     ))}
                   </dl>
                 </div>

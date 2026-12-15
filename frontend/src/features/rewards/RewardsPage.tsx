@@ -70,7 +70,7 @@ function Voucher({ v, i }: { v: Redemption; i: number }) {
           <StatusPill status={v.status} />
         </div>
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-dashed border-leaf p-3">
-          <code className="font-mono text-lg font-bold tracking-wider">{v.code}</code>
+          <code className="break-all font-mono text-base font-bold tracking-wider sm:text-lg">{v.code}</code>
           <Btn small variant="ghost" onClick={() => void copy(v.code)}><Icon name="copy" className="size-4" /> Salin</Btn>
         </div>
         <p className="mt-2 text-xs text-leaf/70">Berlaku sampai {fmtDate(v.valid_until)} · {num(v.points_spent)} poin</p>
@@ -123,7 +123,7 @@ export default function RewardsPage() {
             <p className="font-display text-sm font-bold text-zest">Saldo poin</p>
             <p className="font-display text-5xl font-extrabold"><CountUp value={balance} /></p>
           </div>
-          <span className="flex size-16 items-center justify-center rounded-full border-2 border-zest text-zest"><Icon name="coin" className="size-9" /></span>
+          <span className="flex size-16 shrink-0 items-center justify-center rounded-full border-2 border-zest text-zest"><Icon name="coin" className="size-9" /></span>
         </Card>
 
         {tab === 'catalog' && (
@@ -157,7 +157,7 @@ export default function RewardsPage() {
                   {list.map((t) => (
                     <li key={t.id} className="flex items-center justify-between gap-3 py-3">
                       <div className="min-w-0"><p className="truncate font-semibold">{t.label}</p><p className="text-sm text-leaf/70">{timeAgo(t.at)}</p></div>
-                      <b className={`tabular-nums ${t.amount < 0 ? 'text-red-800' : ''}`}>{t.amount > 0 ? '+' : ''}{num(t.amount)}</b>
+                      <b className={`shrink-0 tabular-nums ${t.amount < 0 ? 'text-red-800' : ''}`}>{t.amount > 0 ? '+' : ''}{num(t.amount)}</b>
                     </li>
                   ))}
                 </ul>

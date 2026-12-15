@@ -26,8 +26,8 @@ export function HBars({ rows, label }: { rows: { name: string; value: number }[]
   return (
     <ul aria-label={label} className="space-y-3">
       {rows.map((r, i) => (
-        <li key={r.name} className="grid grid-cols-[5.5rem_1fr_2.5rem] items-center gap-3 text-sm">
-          <span className="font-semibold">{r.name}</span>
+        <li key={r.name} className="grid grid-cols-[4.75rem_1fr_2.5rem] items-center gap-2.5 text-sm sm:grid-cols-[5.5rem_1fr_2.5rem] sm:gap-3">
+          <span className="truncate font-semibold">{r.name}</span>
           <span className="h-4 overflow-hidden rounded-full border-2 border-leaf bg-white">
             <span className="sweep block h-full rounded-full bg-leaf" style={{ width: `${(r.value / max) * 100}%`, ['--i' as string]: i }} />
           </span>
@@ -51,7 +51,7 @@ export function TrendChart({ data, label }: { data: { date: string; a: number; b
         <text x="2" y="50" className="fill-current text-[3.2px] font-semibold">{fmtShort(data[0].date)}</text>
         <text x="98" y="50" textAnchor="end" className="fill-current text-[3.2px] font-semibold">{fmtShort(data[data.length - 1].date)}</text>
       </svg>
-      <figcaption className="mt-2 flex gap-4 text-xs font-semibold">
+      <figcaption className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold">
         <span className="flex items-center gap-1.5"><span className="h-0.5 w-5 bg-leaf" /> Misi terverifikasi</span>
         <span className="flex items-center gap-1.5"><span className="h-0.5 w-5 border-t-2 border-dashed border-sage" /> User aktif</span>
       </figcaption>
