@@ -2,12 +2,40 @@
 // Path dan bentuk respons mengikuti kontrak awal SRS 4.3 yang masih [USULAN]; sesuaikan setelah disepakati dengan Backend (Q-12).
 import type { ApiEnvelope, User } from '../types/api'
 import type {
-  ActivityCharts, AdminStats, AdminUser, Challenge, DashboardSummary, EventItem, EventsPayload, HistoryItem, Leaderboard, Level, LevelModule, Mission, Paged,
+  ActivityCharts, AdminStats, AdminUser, Challenge, DashboardSummary, EventItem, EventsPayload, HistoryItem, Leaderboard, LeaderboardRow, Level, LevelModule, Mission, Paged,
   PointTransaction, Profile, Redemption, Reward, Submission, WasteCategory, WasteDetection, WasteLogResult,
 } from '../types/domain'
 import { api } from './client'
 import { run } from './mode'
 import type { EventInput } from '../mocks/db'
+
+const extractLevelNum = (lv: unknown): number => {
+  if (lv && typeof lv === 'object') {
+    const o = lv as Record<string, unknown>
+    return Number(o.level ?? o.number ?? o.id ?? 1)
+  }
+  return Number(lv ?? 1)
+}
+
+const normalizeProfile = (p: Profile): Profile => {
+  const lv = p.level as unknown
+  if (!lv || typeof lv !== 'object') return p
+  const o = lv as Record<string, unknown>
+  return {
+    ...p,
+    level: extractLevelNum(lv),
+    level_name: String(p.level_name ?? o.name ?? o.title ?? ''),
+    level_min_xp: Number(p.level_min_xp ?? o.min_xp ?? 0),
+  }
+}
+
+const normalizeLeaderboard = (lb: Leaderboard & { entries?: LeaderboardRow[] }): Leaderboard => {
+  const raw = Array.isArray(lb.rows) ? lb.rows : Array.isArray(lb.entries) ? lb.entries : []
+  const normRow = (r: LeaderboardRow): LeaderboardRow => ({ ...r, level: extractLevelNum(r.level) })
+  const rows = raw.map(normRow)
+  const me = lb.me ? normRow(lb.me) : rows.find((r) => r.is_me) ?? { rank: 0, user_id: 0, name: '-', level: 1, xp: 0, is_me: true }
+  return { rows, me }
+}
 
 type Meta = { page: number; per_page: number; total: number }
 const get = async <T,>(url: string, params?: object) => (await api.get<ApiEnvelope<T>>(url, { params })).data.data
@@ -24,13 +52,17 @@ const form = (fields: Record<string, string | Blob | number | null | undefined>)
 }
 
 // ----- profil dan dashboard -----
-export const getProfile = () => run((m) => m.getProfile(), () => get<Profile>('/me'))
+export const getProfile = () => run((m) => m.getProfile(), async () => normalizeProfile(await get<Profile>('/me')))
 export const getLevels = () => run((m) => m.getLevels(), () => get<Level[]>('/levels'))
 export const getLevelModules = () => run((m) => m.getLevelModules(), () => get<LevelModule[]>('/levels/modules'))
 export const saveReflection = (level: number, answers: string[]) =>
   run((m) => m.saveReflection(level, answers), () => send<LevelModule>('put', `/levels/${level}/reflection`, { answers }))
 export const updateProfile = (patch: { name?: string; avatar_url?: string | null }) => run((m) => m.updateProfile(patch), () => send<User>('patch', '/me', patch))
-export const getDashboardSummary = () => run((m) => m.getDashboardSummary(), () => get<DashboardSummary>('/dashboard/summary'))
+export const getDashboardSummary = () =>
+  run((m) => m.getDashboardSummary(), async () => {
+    const s = await get<DashboardSummary>('/dashboard/summary')
+    return s.profile ? { ...s, profile: normalizeProfile(s.profile) } : s
+  })
 export const getActivityCharts = () => run((m) => m.getActivityCharts(), () => get<ActivityCharts>('/dashboard/activity', { range: '7d' }))
 export const getHistory = (page: number) => run((m) => m.getHistory(page), () => getPaged<HistoryItem>('/me/history', { page }))
 
@@ -55,7 +87,8 @@ export const getWasteLogs = (page: number) => run((m) => m.getWasteLogs(page), (
 export const getWasteLog = (id: number) => run((m) => m.getWasteLog(id), () => get<WasteLogResult>(`/waste-logs/${id}`))
 
 // ----- gamifikasi, reward, komunitas -----
-export const getLeaderboard = (period: 'weekly' | 'all') => run((m) => m.getLeaderboard(period), () => get<Leaderboard>('/leaderboard', { period }))
+export const getLeaderboard = (period: 'weekly' | 'all') =>
+  run((m) => m.getLeaderboard(period), async () => normalizeLeaderboard(await get<Leaderboard & { entries?: LeaderboardRow[] }>('/leaderboard', { period })))
 export const getRewards = () => run((m) => m.getRewards(), () => get<Reward[]>('/rewards'))
 export const getReward = (id: number) => run((m) => m.getReward(id), () => get<Reward>(`/rewards/${id}`))
 export const redeemReward = (id: number) => run((m) => m.redeemReward(id), () => send<Redemption>('post', `/rewards/${id}/redeem`))

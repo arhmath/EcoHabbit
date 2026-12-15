@@ -10,11 +10,11 @@ import { num } from '../../lib/format'
 import type { LeaderboardRow } from '../../types/domain'
 
 const Row = ({ r, i }: { r: LeaderboardRow; i: number }) => (
-  <li aria-current={r.is_me || undefined} className={`rise flex items-center gap-4 rounded-2xl border-2 px-4 py-3 ${r.is_me ? 'border-leaf bg-zest' : 'border-leaf/20 bg-white'}`} style={{ ['--i' as string]: Math.min(i, 12) }}>
-    <span className={`flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-leaf font-display font-extrabold ${r.rank <= 3 ? 'bg-leaf text-zest' : 'bg-white'}`}>{r.rank}</span>
+  <li aria-current={r.is_me || undefined} className={`rise flex items-center gap-2.5 rounded-2xl border-2 px-3 py-3 sm:gap-4 sm:px-4 ${r.is_me ? 'border-leaf bg-zest' : 'border-leaf/20 bg-white'}`} style={{ ['--i' as string]: Math.min(i, 12) }}>
+    <span className={`flex size-9 shrink-0 items-center justify-center rounded-full border-2 border-leaf font-display text-sm font-extrabold sm:size-10 sm:text-base ${r.rank <= 3 ? 'bg-leaf text-zest' : 'bg-white'}`}>{r.rank}</span>
     <span className="min-w-0 flex-1 truncate font-semibold">{r.name}{r.is_me && ' (kamu)'}</span>
-    <Pill tone="soft">Level {r.level}</Pill>
-    <span className="w-20 text-right font-bold tabular-nums">{num(r.xp)} XP</span>
+    <Pill tone="soft" className="shrink-0">Level {r.level}</Pill>
+    <span className="shrink-0 text-right text-sm font-bold tabular-nums sm:w-20 sm:text-base">{num(r.xp)} XP</span>
   </li>
 )
 
@@ -35,7 +35,7 @@ export default function LeaderboardPage() {
           <div className="space-y-5">
             <Card tone="leaf">
               <p className="font-display text-sm font-bold text-zest">Posisimu</p>
-              <p className="font-display text-5xl font-extrabold">#{lb.me.rank} <span className="text-lg font-bold text-white/80">· {num(lb.me.xp)} XP</span></p>
+              <p className="font-display text-4xl font-extrabold sm:text-5xl">#{lb.me.rank} <span className="text-base font-bold text-white/80 sm:text-lg">· {num(lb.me.xp)} XP</span></p>
             </Card>
             <ol aria-label="Peringkat 50 teratas" className="space-y-2">{lb.rows.map((r, i) => <Row key={r.user_id} r={r} i={i} />)}</ol>
           </div>

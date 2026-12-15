@@ -78,7 +78,7 @@ export default function AdminCommunityPage() {
                     </ul>
                     {e.review_note && <p className="mt-3 rounded-xl bg-red-100 p-2 text-sm text-red-900">Alasan: {e.review_note}</p>}
                     {e.status === 'pending' && (
-                      <div className="mt-4 flex gap-3">
+                      <div className="mt-4 flex flex-wrap gap-3">
                         <Btn small variant="primary" className="flex-1" loading={busy === e.id} onClick={() => void run(e.id, () => reviewEvent(e.id, 'approved', ''), 'Event disetujui.')}>Setujui</Btn>
                         <Btn small variant="ghost" className="flex-1" onClick={() => { setNote(''); setErr(''); setRejecting(e) }}>Tolak</Btn>
                       </div>

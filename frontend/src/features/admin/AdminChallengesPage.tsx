@@ -200,7 +200,7 @@ function Monitor() {
   ]
   return (
     <div className="space-y-5">
-      <Card className="grid gap-4 md:grid-cols-[1fr_auto_auto] md:items-end">
+      <Card className="grid gap-4 lg:grid-cols-[1fr_auto_auto] lg:items-end">
         <Field label="Cari nama atau email" type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
         <Segmented<Status> label="Status akun" value={status} onChange={(v) => { setStatus(v); setPage(1) }} options={[['all', 'Semua'], ['active', 'Aktif'], ['inactive', 'Nonaktif']]} />
         <Segmented<Sort> label="Urutkan" value={sort} onChange={(v) => { setSort(v); setPage(1) }} options={[['xp', 'XP'], ['points', 'Poin'], ['streak', 'Streak'], ['name', 'Nama']]} />

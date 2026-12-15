@@ -29,8 +29,8 @@ export default function Cta() {
   })
 
   return (
-    <section ref={ref} id="cta" className="px-6 pb-28">
-      <div className="relative mx-auto grid max-w-6xl gap-10 overflow-hidden rounded-[3rem] border-2 border-leaf bg-leaf px-8 py-16 text-white shadow-[12px_12px_0_0_var(--color-zest)] md:grid-cols-2 md:px-16 md:py-24">
+    <section ref={ref} id="cta" className="px-4 pb-16 sm:px-6 sm:pb-28">
+      <div className="relative mx-auto grid max-w-6xl gap-10 overflow-hidden rounded-3xl border-2 border-leaf bg-leaf px-6 py-10 text-white shadow-[8px_8px_0_0_var(--color-zest)] md:grid-cols-2 md:rounded-[3rem] md:px-16 md:py-24 md:shadow-[12px_12px_0_0_var(--color-zest)]">
         <div aria-hidden="true" className="cta-c pointer-events-none absolute -top-16 -right-16 size-56 rounded-full bg-zest" />
         <div aria-hidden="true" className="cta-c pointer-events-none absolute -bottom-12 -left-12 size-40 rounded-full bg-leaf-600" />
         <div className="relative">
@@ -47,11 +47,11 @@ export default function Cta() {
           </ul>
           <div className="mt-10 flex flex-wrap gap-4">
             {authed ? (
-              <Link to={dashboard} className="rounded-full bg-zest px-7 py-3.5 font-semibold text-leaf transition-colors hover:bg-zest-soft">Ke dashboard</Link>
+              <Link to={dashboard} className="inline-flex min-h-11 items-center justify-center rounded-full bg-zest px-7 py-3.5 font-semibold text-leaf transition-colors hover:bg-zest-soft">Ke dashboard</Link>
             ) : (
               <>
-                <Link to="/login" className="rounded-full bg-zest px-7 py-3.5 font-semibold text-leaf transition-colors hover:bg-zest-soft">Masuk dan mulai</Link>
-                <Link to="/register" className="rounded-full border-2 border-white/60 px-7 py-3.5 font-semibold transition-colors hover:bg-white hover:text-leaf">Buat akun EcoHabbit</Link>
+                <Link to="/login" className="inline-flex min-h-11 items-center justify-center rounded-full bg-zest px-7 py-3.5 font-semibold text-leaf transition-colors hover:bg-zest-soft">Masuk dan mulai</Link>
+                <Link to="/register" className="inline-flex min-h-11 items-center justify-center rounded-full border-2 border-white/60 px-7 py-3.5 font-semibold transition-colors hover:bg-white hover:text-leaf">Buat akun EcoHabbit</Link>
               </>
             )}
           </div>

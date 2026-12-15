@@ -105,7 +105,7 @@ function History() {
                       <p className="truncate font-semibold">{it.title}</p>
                       <p className="truncate text-sm text-leaf/70">{it.detail} · {timeAgo(it.at)}</p>
                     </div>
-                    <div className="text-right text-sm font-bold tabular-nums">+{it.xp} XP<br /><span className="font-semibold text-leaf/70">+{it.points} poin</span></div>
+                    <div className="shrink-0 text-right text-sm font-bold tabular-nums">+{it.xp} XP<br /><span className="font-semibold text-leaf/70">+{it.points} poin</span></div>
                   </li>
                 ))}
               </ul>
@@ -177,7 +177,7 @@ export default function DashboardPage() {
           </Card>
         </div>
 
-        <div className="grid grid-cols-2 gap-5 lg:grid-cols-3 [&>:last-child:nth-child(odd)]:col-span-2 lg:[&>:last-child:nth-child(odd)]:col-span-1">
+        <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 [&>:last-child:nth-child(odd)]:col-span-2 lg:[&>:last-child:nth-child(odd)]:col-span-1">
           {([
             ['/challenges', 'Kerjakan misi', 'target', 'zest'],
             ['/levels', 'Lihat level', 'star', 'white'],
@@ -185,7 +185,7 @@ export default function DashboardPage() {
             ['/community', 'Event komunitas', 'users', 'leaf'],
             ['/leaderboard', 'Lihat peringkat', 'trophy', 'white'],
           ] as const).map(([to, label, icon, v], i) => (
-            <LinkBtn key={to} to={to} variant={v === 'leaf' ? 'primary' : v === 'zest' ? 'zest' : 'ghost'} className="rise !min-h-16 text-base sm:text-lg" style={{ ['--i' as string]: i }}>
+            <LinkBtn key={to} to={to} variant={v === 'leaf' ? 'primary' : v === 'zest' ? 'zest' : 'ghost'} className="rise !min-h-14 !px-3 text-sm sm:!min-h-16 sm:!px-6 sm:text-lg" style={{ ['--i' as string]: i }}>
               <Icon name={icon} /> {label}
             </LinkBtn>
           ))}

@@ -21,14 +21,14 @@ export default function AuthPage() {
   })
 
   return (
-    <div ref={ref} className="relative flex min-h-screen items-center justify-center overflow-hidden bg-paper px-4 py-10 text-leaf">
+    <div ref={ref} className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-paper px-4 py-6 text-leaf sm:py-10">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         <div className="orb absolute -top-28 -left-28 size-[26rem] rounded-full bg-zest" />
         <div className="orb absolute -right-24 bottom-0 size-80 rounded-full bg-leaf" />
         <div className="orb absolute top-1/3 right-[12%] size-20 rounded-full border-2 border-leaf bg-white" />
       </div>
 
-      <div className="auth-card relative grid w-full max-w-5xl overflow-hidden rounded-[2rem] border-2 border-leaf bg-white shadow-[12px_12px_0_0_var(--color-leaf)] md:min-h-[40rem] md:grid-cols-2">
+      <div className="auth-card relative grid w-full max-w-5xl overflow-hidden rounded-[2rem] border-2 border-leaf bg-white shadow-[8px_8px_0_0_var(--color-leaf)] md:min-h-[40rem] md:grid-cols-2 md:shadow-[12px_12px_0_0_var(--color-leaf)]">
         {/* Header merek untuk layar kecil (overlay hanya tampil di md ke atas). */}
         <div className="relative overflow-hidden bg-leaf px-6 pt-6 pb-16 text-white md:hidden">
           <Logo href="/" />

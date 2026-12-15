@@ -22,7 +22,7 @@ export default function Steps() {
 
   return (
     <section ref={ref} id="cara" className="bg-leaf text-white">
-      <div className="mx-auto grid min-h-screen max-w-6xl items-center gap-12 px-6 py-24 md:grid-cols-2">
+      <div className="mx-auto grid min-h-dvh max-w-6xl items-center gap-12 px-6 py-16 md:grid-cols-2 md:py-24">
         <h2 className="font-display text-4xl font-bold tracking-tight md:text-6xl">Tiga langkah dari aksi ke reward.</h2>
         <ol className="relative pl-10">
           <div aria-hidden="true" className="absolute top-0 left-0 h-full w-0.5 bg-white/20" />

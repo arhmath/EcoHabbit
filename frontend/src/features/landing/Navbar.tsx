@@ -41,7 +41,7 @@ export default function Navbar() {
   return (
     <header
       ref={ref}
-      className="fixed inset-x-0 top-4 z-50 mx-auto flex w-[min(92%,64rem)] items-center justify-between rounded-full border-2 border-leaf bg-white/85 px-5 py-3 text-leaf backdrop-blur-xl"
+      className="fixed inset-x-0 top-[max(1rem,env(safe-area-inset-top))] z-50 mx-auto flex w-[min(92%,64rem)] items-center justify-between rounded-full border-2 border-leaf bg-white/85 px-4 py-2.5 text-leaf backdrop-blur-xl sm:px-5 sm:py-3"
     >
       <Logo />
       <nav aria-label="Navigasi utama" className="hidden gap-8 text-sm md:flex">
@@ -57,7 +57,7 @@ export default function Navbar() {
           ),
         )}
       </nav>
-      <Link to={authed ? dashboard : '/register'} className="rounded-full bg-leaf px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-leaf-600">
+      <Link to={authed ? dashboard : '/register'} className="inline-flex min-h-10 items-center rounded-full bg-leaf px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-leaf-600">
         {authed ? 'Dashboard' : 'Daftar'}
       </Link>
     </header>
