@@ -39,10 +39,10 @@ export default function Preloader({ onDone }: { onDone: () => void }) {
           <span key={i} aria-hidden="true" className="pl-letter inline-block">{c}</span>
         ))}
       </p>
-      <p className="text-sm text-leaf/70">Menumbuhkan kebiasaan hijau, satu aksi sehari</p>
+      <p className="text-sm font-medium text-leaf/85">Menumbuhkan kebiasaan hijau, satu aksi sehari</p>
       <div className="h-1.5 w-48 overflow-hidden rounded-full bg-leaf/25"><div className="pl-bar h-1.5 origin-left rounded-full bg-leaf" /></div>
       <p className="font-display text-2xl font-bold tabular-nums"><span ref={count}>0</span>%</p>
-      <button onClick={() => tl.current?.timeScale(6)} className="absolute right-6 bottom-6 text-sm text-leaf/70 hover:text-leaf">
+      <button type="button" onClick={() => tl.current?.timeScale(6)} className="absolute right-6 bottom-6 inline-flex min-h-11 items-center rounded-full border-2 border-leaf bg-white px-4 text-sm font-semibold text-leaf transition-colors hover:bg-zest-soft">
         Lewati
       </button>
     </div>

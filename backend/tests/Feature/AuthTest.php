@@ -78,6 +78,7 @@ class AuthTest extends TestCase
         $admin->forceFill(['role' => 'admin'])->save();
         $adminToken = $admin->createToken('test')->plainTextToken;
 
+        $this->app['auth']->forgetGuards();
         $this->withToken($adminToken)->getJson('/api/v1/admin/ping')->assertOk();
     }
 

@@ -10,9 +10,12 @@ class LeaderboardEntryResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
-        $avatarUrl = $this->avatar_url
-            ? (str_starts_with($this->avatar_url, 'http') ? $this->avatar_url : Storage::url($this->avatar_url))
-            : null;
+        $avatarUrl = null;
+        if ($this->avatar_url) {
+            $avatarUrl = (str_starts_with($this->avatar_url, 'http://') || str_starts_with($this->avatar_url, 'https://') || str_starts_with($this->avatar_url, 'data:'))
+                ? $this->avatar_url
+                : Storage::disk('public')->url($this->avatar_url);
+        }
 
         return [
             'rank'       => (int) $this->rank,

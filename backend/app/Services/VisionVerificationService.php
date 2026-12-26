@@ -2,22 +2,28 @@
 
 namespace App\Services;
 
+use App\Exceptions\ExternalServiceException;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
-use RuntimeException;
 
 class VisionVerificationService
 {
     /**
-     * Memverifikasi foto bukti misi kebiasaan menggunakan Google Gemma 4 API.
-     *
      * @return array{verified: bool, reason: string}
      */
     public function verifyHabitPhoto(UploadedFile $file, string $title, ?string $criteria = null): array
     {
+        if (config('services.gemma.mock_allow') === true && ! app()->isProduction()) {
+            return [
+                'verified' => true,
+                'reason'   => 'Verifikasi foto disetujui (mode pengembangan lokal).',
+            ];
+        }
+
         $apiKey = (string) config('services.gemma.api_key');
         if ($apiKey === '') {
-            throw new RuntimeException('Konfigurasi GEMINI_API_KEY belum diisi.');
+            throw new ExternalServiceException('Layanan verifikasi foto belum dikonfigurasi.', 503);
         }
 
         $model = (string) config('services.gemma.model', 'gemma-4-31b-it');
@@ -26,7 +32,7 @@ class VisionVerificationService
 
         $contents = file_get_contents($file->getRealPath());
         if ($contents === false) {
-            throw new RuntimeException('Gagal membaca file foto bukti.');
+            throw new ExternalServiceException('Gagal membaca file foto bukti.', 400);
         }
 
         $mimeType = $file->getMimeType() ?: 'image/jpeg';
@@ -40,37 +46,45 @@ class VisionVerificationService
             'Jawab HANYA dengan JSON valid berformat: {"verified": boolean, "reason": string} dalam Bahasa Indonesia yang singkat dan jelas.',
         ]);
 
-        $response = Http::timeout($timeout)
-            ->acceptJson()
-            ->post("{$baseUrl}/models/{$model}:generateContent?key={$apiKey}", [
-                'contents' => [
-                    [
-                        'parts' => [
-                            ['text' => $prompt],
-                            [
-                                'inline_data' => [
-                                    'mime_type' => $mimeType,
-                                    'data'      => base64_encode($contents),
+        try {
+            $response = Http::timeout($timeout)
+                ->acceptJson()
+                ->withHeaders(['x-goog-api-key' => $apiKey])
+                ->post("{$baseUrl}/models/{$model}:generateContent", [
+                    'contents' => [
+                        [
+                            'parts' => [
+                                ['text' => $prompt],
+                                [
+                                    'inline_data' => [
+                                        'mime_type' => $mimeType,
+                                        'data'      => base64_encode($contents),
+                                    ],
                                 ],
                             ],
                         ],
                     ],
-                ],
-                'generationConfig' => [
-                    'temperature'      => 0.1,
-                ],
-            ]);
+                    'generationConfig' => [
+                        'temperature' => 0.1,
+                    ],
+                ]);
+        } catch (ConnectionException) {
+            throw new ExternalServiceException('Layanan verifikasi foto tidak dapat dihubungi.', 503);
+        }
 
         if (! $response->successful()) {
-            throw new RuntimeException('Layanan verifikasi foto Gemma 4 gagal merespons.');
+            throw new ExternalServiceException('Layanan verifikasi foto gagal merespons.', 502);
         }
 
         $text = (string) data_get($response->json(), 'candidates.0.content.parts.0.text', '');
         $cleaned = trim(preg_replace('/^```(?:json)?\s*|\s*```$/m', '', $text) ?? $text);
+        if (! str_starts_with($cleaned, '{') && preg_match('/\{[\s\S]*\}/', $cleaned, $matches)) {
+            $cleaned = $matches[0];
+        }
         $decoded = json_decode($cleaned, true);
 
         if (! is_array($decoded) || ! array_key_exists('verified', $decoded)) {
-            throw new RuntimeException('Respons verifikasi foto tidak valid.');
+            throw new ExternalServiceException('Respons layanan verifikasi foto tidak valid.', 502);
         }
 
         return [

@@ -45,7 +45,11 @@ export default function Hero() {
     })
     const el = ref.current!
     const cleanups: (() => void)[] = []
-    gsap.to('.badge-spin', { rotation: 360, duration: 26, ease: 'none', repeat: -1 })
+    gsap.to('.badge-spin', {
+      rotation: 180,
+      ease: 'none',
+      scrollTrigger: { trigger: ref.current, start: 'top top', end: 'bottom top', scrub: true },
+    })
     if (window.matchMedia('(pointer: fine)').matches) {
       gsap.utils.toArray<HTMLElement>('.magnet').forEach((m) => cleanups.push(magnetic(m)))
       const win = el.querySelector<HTMLElement>('.win')
@@ -95,7 +99,7 @@ export default function Hero() {
               </span>
             ))}
           </h1>
-          <p className="intro mt-8 max-w-lg text-lg leading-relaxed text-leaf/75">
+          <p className="intro mt-8 max-w-lg text-lg leading-relaxed text-leaf/80">
             EcoHabbit mencatat aksi hijau harianmu, memverifikasinya, lalu mengubahnya jadi XP, level, dan reward.
           </p>
           <div className="intro mt-10 flex flex-wrap gap-4">
@@ -109,15 +113,15 @@ export default function Hero() {
             <span className="size-2.5 rounded-full bg-white/40" />
             <span className="size-2.5 rounded-full bg-white/70" />
             <span className="size-2.5 rounded-full bg-zest" />
-            <span className="ml-3 text-xs text-white/60">ecohabbit / dashboard</span>
+            <span className="ml-3 text-xs text-white/75">ecohabbit / pratinjau akun contoh</span>
           </div>
           <div className="p-5 sm:p-6">
-            <h2 className="font-display text-xl font-bold">Dashboard Kebiasaan</h2>
-            <p className="text-sm text-white/70">Ringkasan aksi hijau dan progres levelmu</p>
+            <h2 className="font-display text-xl font-bold">Pratinjau Dashboard Kebiasaan</h2>
+            <p className="text-sm text-white/75">Contoh tampilan ringkasan aksi hijau dan progres levelmu</p>
             <div className="mt-5 grid grid-cols-2 gap-3">
               {stats.map((s, i) => (
                 <div key={s.label} className={`rounded-2xl p-3.5 sm:p-4 ${statTones[i]}`}>
-                  <p className="text-xs opacity-70">{s.label}</p>
+                  <p className="text-xs font-semibold opacity-80">{s.label}</p>
                   <p className="count font-display text-2xl font-bold tabular-nums sm:text-3xl" data-to={s.value}>
                     {s.value.toLocaleString('id-ID')}
                   </p>
@@ -126,7 +130,7 @@ export default function Hero() {
             </div>
             <button
               type="button"
-              aria-label="Tampilkan kartu berikutnya"
+              aria-label="Tampilkan kartu pratinjau berikutnya"
               onClick={() => setOrder((o) => [...o.slice(1), o[0]])}
               className="relative mt-6 block h-32 w-full text-left sm:h-28"
             >
@@ -140,14 +144,14 @@ export default function Hero() {
                   >
                     <span className="min-w-0">
                       <span className="block font-display font-bold">{c.title}</span>
-                      <span className="block text-sm opacity-75">{c.note}</span>
+                      <span className="block text-sm opacity-80">{c.note}</span>
                     </span>
                     <span className="shrink-0 font-display font-bold">{c.value}</span>
                   </span>
                 )
               })}
             </button>
-            <p className="mt-10 text-xs text-white/60">Ketuk kartu untuk berpindah.</p>
+            <p className="mt-10 text-xs text-white/75">Ketuk kartu untuk melihat contoh misi & reward.</p>
           </div>
         </div>
       </div>

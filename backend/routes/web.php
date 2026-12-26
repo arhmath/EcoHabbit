@@ -2,6 +2,6 @@
 
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+// Route::view avoids Closures so `php artisan route:cache` succeeds during Docker boot.
+Route::view('/', 'welcome');
+

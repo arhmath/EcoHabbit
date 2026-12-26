@@ -150,7 +150,7 @@ export default function Features() {
       <h2 className="scrub max-w-3xl font-display text-4xl font-bold tracking-tight md:text-6xl">
         <ScrubText text="Semua tampilan, satu platform." />
       </h2>
-      <p className="mt-6 max-w-lg text-lg text-leaf/70">Masuk untuk membuka setiap bagian. Menu menyesuaikan peran akunmu.</p>
+      <p className="mt-6 max-w-lg text-lg text-leaf/80">Masuk untuk membuka setiap bagian. Menu menyesuaikan peran akunmu.</p>
       <div className="grid-wrap relative mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {views.map(([title, body], i) => {
           const t = tones[i % tones.length]

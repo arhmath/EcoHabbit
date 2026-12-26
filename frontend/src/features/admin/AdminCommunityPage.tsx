@@ -22,6 +22,7 @@ export default function AdminCommunityPage() {
   const res = useResource('admin:events', getAdminEvents)
   const [filter, setFilter] = useState<Filter>('pending')
   const [rejecting, setRejecting] = useState<EventItem | null>(null)
+  const [cancelling, setCancelling] = useState<EventItem | null>(null)
   const [note, setNote] = useState('')
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState<number | null>(null)
@@ -84,7 +85,7 @@ export default function AdminCommunityPage() {
                       </div>
                     )}
                     {e.status === 'approved' && (
-                      <Btn small variant="danger" className="mt-4 self-start" loading={busy === e.id} onClick={() => void run(e.id, () => cancelEvent(e.id), 'Event dibatalkan.')}>Batalkan event</Btn>
+                      <Btn small variant="danger" className="mt-4 self-start" loading={busy === e.id} onClick={() => setCancelling(e)}>Batalkan event</Btn>
                     )}
                   </Card>
                 </li>
@@ -98,6 +99,25 @@ export default function AdminCommunityPage() {
           <p className="text-sm">Event <b>{rejecting?.title}</b> akan ditolak. Alasan ini dilihat oleh pengaju.</p>
           <Area label="Alasan penolakan" value={note} onChange={(e) => { setNote(e.target.value); setErr('') }} error={err} maxLength={300} />
           <Btn variant="danger" className="w-full" loading={busy !== null} onClick={() => void reject()}>Tolak event</Btn>
+        </div>
+      </Modal>
+      <Modal open={cancelling !== null} onClose={() => setCancelling(null)} title="Batalkan event ini?">
+        <div className="space-y-4">
+          <p className="text-sm">Event <b>{cancelling?.title}</b> yang sudah disetujui akan diubah menjadi dibatalkan.</p>
+          <div className="flex gap-3">
+            <Btn variant="ghost" className="flex-1" onClick={() => setCancelling(null)}>Kembali</Btn>
+            <Btn
+              variant="danger"
+              className="flex-1"
+              loading={busy !== null}
+              onClick={() => {
+                if (!cancelling) return
+                void run(cancelling.id, () => cancelEvent(cancelling.id), 'Event dibatalkan.').then((ok) => ok && setCancelling(null))
+              }}
+            >
+              Ya, batalkan
+            </Btn>
+          </div>
         </div>
       </Modal>
     </>

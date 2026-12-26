@@ -10,6 +10,7 @@ const NAV = {
   user: [
     ['/dashboard', 'Dashboard', 'home'],
     ['/challenges', 'Misi', 'target'],
+    ['/scan', 'Scan', 'camera'],
     ['/levels', 'Level', 'star'],
     ['/rewards', 'Reward', 'gift'],
     ['/community', 'Komunitas', 'users'],
@@ -45,15 +46,10 @@ function Brand() {
  * Layar kecil (aplikasi mobile): menu bawah + lembar "Lainnya", dan area aman notch/gesture bar ikut dihitung.
  */
 export default function AppShell() {
-  const user = useAuthStore((s) => s.user)!
+  const user = useAuthStore((s) => s.user)
   const logout = useAuthStore((s) => s.logout)
-  const items: readonly NavItem[] = NAV[user.role]
-  const overflow = items.length > SLOTS
-  const bar = overflow ? items.slice(0, SLOTS - 1) : items
-  const more = overflow ? items.slice(SLOTS - 1) : []
   const [sheet, setSheet] = useState(false)
   const { pathname } = useLocation()
-  const moreActive = more.some(([to]) => to === pathname)
 
   useEffect(() => setSheet(false), [pathname])
   useEffect(() => {
@@ -62,6 +58,13 @@ export default function AppShell() {
     document.addEventListener('keydown', esc)
     return () => document.removeEventListener('keydown', esc)
   }, [sheet])
+
+  if (!user) return null
+  const items: readonly NavItem[] = NAV[user.role]
+  const overflow = items.length > SLOTS
+  const bar = overflow ? items.slice(0, SLOTS - 1) : items
+  const more = overflow ? items.slice(SLOTS - 1) : []
+  const moreActive = more.some(([to]) => to === pathname)
 
   const link = ({ isActive }: { isActive: boolean }) =>
     `group flex min-h-11 items-center gap-3 rounded-full border-2 px-4 font-semibold transition-[background-color,translate] duration-200 ${isActive ? 'border-leaf bg-leaf text-white' : 'border-transparent hover:translate-x-1 hover:bg-zest-soft'}`
@@ -100,7 +103,7 @@ export default function AppShell() {
       {sheet && (
         <div className="fixed inset-0 z-[45] lg:hidden" onClick={() => setSheet(false)}>
           <div className="absolute inset-0 bg-ink/50" />
-          <div role="dialog" aria-label="Menu lainnya" onClick={(e) => e.stopPropagation()} className="anim-rise absolute inset-x-3 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] rounded-3xl border-2 border-leaf bg-white p-3 shadow-[6px_6px_0_0_var(--color-zest)]">
+          <div role="dialog" aria-modal="true" aria-label="Menu lainnya" onClick={(e) => e.stopPropagation()} className="anim-rise absolute inset-x-3 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] rounded-3xl border-2 border-leaf bg-white p-3 shadow-[6px_6px_0_0_var(--color-zest)]">
             {more.map(([to, label, icon]) => (
               <NavLink key={to} to={to} end className={({ isActive }) => `flex min-h-12 items-center gap-3 rounded-2xl px-4 font-semibold ${isActive ? 'bg-leaf text-white' : 'active:bg-zest-soft'}`}>
                 <Icon name={icon} /> {label}

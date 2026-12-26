@@ -1,32 +1,51 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { gsap, ScrollTrigger, useMotion } from '../../lib/motion'
 
-// Pengganti pita "garis polisi": barisan pil berwarna yang berjalan lurus di batas hero.
-// Dekoratif (aria-hidden) dan tidak bergerak saat reduced motion (useMotion sudah menangani).
 const items = ['Pilah sampah', 'Misi harian', 'Jaga streak', 'Naik level', 'Tukar reward', 'Tumbuhkan tanaman']
 
 export default function Marquee() {
   const ref = useRef<HTMLDivElement>(null)
+  const tweenRef = useRef<gsap.core.Tween | null>(null)
+  const pausedRef = useRef(false)
+  const [paused, setPaused] = useState(false)
 
   useMotion(ref, () => {
-    // Empat salinan baris, geser 50% = dua salinan, jadi putarannya mulus.
     const tw = gsap.to('.track', { xPercent: -50, duration: 40, ease: 'none', repeat: -1 })
-    // Scroll mempercepat marquee dan membalik arahnya mengikuti arah scroll, lalu melambat lagi.
+    tweenRef.current = tw
+    let settleTimer: ReturnType<typeof setTimeout> | null = null
+
     ScrollTrigger.create({
       start: 0,
       end: 'max',
       onUpdate: (self) => {
+        if (pausedRef.current) return
         const boost = Math.min(Math.abs(self.getVelocity()) / 250, 5)
-        gsap
-          .timeline()
-          .to(tw, { timeScale: self.direction * (1 + boost), duration: 0.2, overwrite: true })
-          .to(tw, { timeScale: self.direction, duration: 1 })
+        gsap.to(tw, { timeScale: self.direction * (1 + boost), duration: 0.2, overwrite: true })
+        if (settleTimer) clearTimeout(settleTimer)
+        settleTimer = setTimeout(() => {
+          if (!pausedRef.current) gsap.to(tw, { timeScale: self.direction, duration: 0.8, overwrite: true })
+        }, 120)
       },
     })
+
+    return () => {
+      if (settleTimer) clearTimeout(settleTimer)
+      tweenRef.current = null
+    }
   })
 
+  const togglePause = () => {
+    const next = !paused
+    pausedRef.current = next
+    setPaused(next)
+    if (tweenRef.current) {
+      if (next) tweenRef.current.pause()
+      else tweenRef.current.play()
+    }
+  }
+
   const row = (key: string) => (
-    <ul key={key} className="flex shrink-0 gap-3 pr-3">
+    <ul key={key} aria-hidden="true" className="flex shrink-0 gap-3 pr-3">
       {items.map((t, i) => (
         <li
           key={t}
@@ -41,8 +60,17 @@ export default function Marquee() {
   )
 
   return (
-    <div ref={ref} aria-hidden="true" className="overflow-hidden border-y-2 border-leaf bg-zest py-5 select-none">
+    <div ref={ref} className="relative overflow-hidden border-y-2 border-leaf bg-zest py-5 select-none">
       <div className="track flex w-max">{['a', 'b', 'c', 'd'].map(row)}</div>
+      <button
+        type="button"
+        onClick={togglePause}
+        aria-pressed={paused}
+        aria-label={paused ? 'Jalankan pita teks bergerak' : 'Jeda pita teks bergerak'}
+        className="absolute top-1/2 right-3 z-10 flex min-h-11 min-w-11 -translate-y-1/2 items-center justify-center rounded-full border-2 border-leaf bg-white px-3 text-xs font-bold text-leaf shadow-[2px_2px_0_0_var(--color-leaf)] hover:bg-zest-soft motion-reduce:hidden"
+      >
+        {paused ? 'Putar' : 'Jeda'}
+      </button>
     </div>
   )
 }

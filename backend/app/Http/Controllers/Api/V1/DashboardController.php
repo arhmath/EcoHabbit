@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ChallengeResource;
+use App\Http\Resources\EventResource;
 use App\Models\Challenge;
+use App\Models\Event;
 use App\Models\Level;
 use App\Models\Streak;
 use App\Models\User;
@@ -25,10 +27,15 @@ class DashboardController extends Controller
     /** @var list<string> */
     private const WASTE_CLASSES = ['kertas', 'plastik', 'kaca', 'kardus', 'organik', 'lainnya'];
 
+    public function adminPing(): JsonResponse
+    {
+        return response()->json(['message' => 'pong, admin']);
+    }
+
     /**
      * Ringkasan analitik sistem untuk Dashboard Admin.
      */
-    public function adminStats(): JsonResponse
+    public function adminStats(Request $request): JsonResponse
     {
         [$startWib, $todayWib, $startUtc, $endUtc] = $this->wibWindow(14);
 
@@ -54,6 +61,11 @@ class DashboardController extends Controller
             ->where('redemptions.status', '!=', 'cancelled')
             ->sum('redemptions.points_spent');
 
+        $pendingEventsModels = Event::with('creator')
+            ->where('moderation_status', 'pending')
+            ->orderByDesc('id')
+            ->get();
+
         $trend = $this->buildAdminTrend($startWib, $todayWib, $startUtc, $endUtc);
         $wasteByCategory = $this->aggregateWasteByCategory();
 
@@ -65,9 +77,9 @@ class DashboardController extends Controller
                 'waste_by_category'  => $wasteByCategory,
                 'points_circulating' => $pointsCirculating,
                 'points_redeemed'    => $pointsRedeemed,
-                'events_pending'     => 0,
+                'events_pending'     => $pendingEventsModels->count(),
                 'trend'              => $trend,
-                'pending_events'     => [],
+                'pending_events'     => EventResource::collection($pendingEventsModels)->resolve($request),
             ],
         ]);
     }
@@ -85,10 +97,15 @@ class DashboardController extends Controller
             ->orderBy('level_number')
             ->value('min_xp');
 
+        $todayStartUtc = $todayWib->startOfDay()->utc();
+        $todayEndUtc = $todayWib->endOfDay()->utc();
+
         $now = now();
         $missionsToday = Challenge::with([
             'level',
             'userChallenges' => fn ($q) => $q->where('user_id', $user->id),
+            'todaySubmissions' => fn ($q) => $q->where('user_id', $user->id)
+                ->whereBetween('submitted_at', [$todayStartUtc, $todayEndUtc]),
         ])
             ->where('is_active', true)
             ->where(fn ($q) => $q->whereNull('start_at')->orWhere('start_at', '<=', $now))
@@ -114,13 +131,21 @@ class DashboardController extends Controller
 
         $scanToday = WasteSubmission::where('user_id', $user->id)
             ->where('status', 'confirmed')
-            ->whereBetween('confirmed_at', [$todayWib->startOfDay()->utc(), $todayWib->endOfDay()->utc()])
+            ->whereNull('challenge_id')
+            ->whereBetween('confirmed_at', [$todayStartUtc, $todayEndUtc])
             ->exists();
 
         $wasteItems = (int) WasteDetection::whereHas(
             'submission',
             fn ($q) => $q->where('user_id', $user->id)->where('status', 'confirmed')
         )->sum('quantity');
+
+        $avatarUrl = null;
+        if ($user->avatar_url) {
+            $avatarUrl = (str_starts_with($user->avatar_url, 'http://') || str_starts_with($user->avatar_url, 'https://') || str_starts_with($user->avatar_url, 'data:'))
+                ? $user->avatar_url
+                : Storage::disk('public')->url($user->avatar_url);
+        }
 
         return response()->json([
             'data' => [
@@ -129,9 +154,7 @@ class DashboardController extends Controller
                     'name'           => $user->name,
                     'email'          => $user->email,
                     'role'           => $user->role,
-                    'avatar_url'     => $user->avatar_url
-                        ? Storage::disk('public')->url($user->avatar_url)
-                        : null,
+                    'avatar_url'     => $avatarUrl,
                     'level'          => $currentLevelNumber,
                     'level_name'     => $user->level?->name ?? 'Bibit',
                     'xp'             => (int) $user->total_xp,
@@ -142,7 +165,7 @@ class DashboardController extends Controller
                     'streak_longest' => (int) ($user->streak?->longest_streak ?? 0),
                     'active_today'   => $user->streak?->last_activity_date?->toDateString() === $todayWib->toDateString(),
                 ],
-                'missions_today' => ChallengeResource::collection($missionsToday)->resolve(),
+                'missions_today' => ChallengeResource::collection($missionsToday)->resolve($request),
                 'streak_week'    => $streakWeek,
                 'scan_today'     => $scanToday,
                 'totals'         => [
@@ -262,11 +285,12 @@ class DashboardController extends Controller
         $query = DB::table('waste_detections')
             ->join('waste_submissions', 'waste_submissions.id', '=', 'waste_detections.submission_id')
             ->join('users', 'users.id', '=', 'waste_submissions.user_id')
-            ->where('waste_submissions.status', 'confirmed')
-            ->where('users.role', 'user');
+            ->where('waste_submissions.status', 'confirmed');
 
         if ($userId !== null) {
             $query->where('waste_submissions.user_id', $userId);
+        } else {
+            $query->where('users.role', 'user');
         }
 
         if ($startUtc !== null && $endUtc !== null) {
@@ -327,6 +351,7 @@ class DashboardController extends Controller
             ->join('users', 'users.id', '=', 'waste_submissions.user_id')
             ->where('users.role', 'user')
             ->where('waste_submissions.status', 'confirmed')
+            ->whereNull('waste_submissions.challenge_id')
             ->whereBetween('waste_submissions.confirmed_at', [$startUtc, $endUtc])
             ->get(['waste_submissions.user_id', 'waste_submissions.confirmed_at']);
 

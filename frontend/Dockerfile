@@ -4,8 +4,10 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci
 COPY . .
-ARG VITE_USE_MOCK=true
+ARG VITE_USE_MOCK=false
+ARG VITE_API_URL=
 ENV VITE_USE_MOCK=$VITE_USE_MOCK
+ENV VITE_API_URL=$VITE_API_URL
 RUN npm run build
 
 # Stage 2: Serve dengan Nginx

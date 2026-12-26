@@ -44,7 +44,7 @@ export default function AdminDashboardPage() {
               </Card>
               <Card tone="soft">
                 <h2 className="mb-4 font-display text-2xl font-extrabold">Sampah per kategori</h2>
-                <HBars label="Total sampah terdeteksi" rows={s.waste_by_category.map((w) => ({ name: WASTE_NAME[w.category], value: w.quantity }))} />
+                <HBars label="Total sampah terdeteksi" rows={s.waste_by_category.map((w) => ({ name: WASTE_NAME[w.category] ?? w.category, value: w.quantity }))} />
               </Card>
             </div>
             <Card>
@@ -56,8 +56,8 @@ export default function AdminDashboardPage() {
                   {s.pending_events.map((e, i) => (
                     <li key={e.id} className="rise rounded-2xl border-2 border-leaf/25 p-4" style={{ ['--i' as string]: i }}>
                       <div className="flex items-start justify-between gap-2"><p className="font-display text-lg font-bold">{e.title}</p><Pill tone="warn">Menunggu</Pill></div>
-                      <p className="mt-1 text-sm text-leaf/70">{e.proposer_name} · {e.location}</p>
-                      <p className="text-sm text-leaf/70">{fmtDateTime(e.starts_at)}</p>
+                      <p className="mt-1 text-sm text-leaf/80">{e.proposer_name} · {e.location}</p>
+                      <p className="text-sm text-leaf/80">{fmtDateTime(e.starts_at)}</p>
                     </li>
                   ))}
                 </ul>

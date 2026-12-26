@@ -41,10 +41,11 @@ return [
     ],
 
     'gemma' => [
-        'api_key'  => env('GEMINI_API_KEY'),
-        'model'    => env('GEMMA_MODEL', 'gemma-4-31b-it'),
-        'base_url' => env('GEMINI_BASE_URL', 'https://generativelanguage.googleapis.com/v1beta'),
-        'timeout'  => (int) env('GEMMA_TIMEOUT', 20),
+        'api_key'    => env('GEMINI_API_KEY'),
+        'model'      => env('GEMMA_MODEL', 'gemma-4-31b-it'),
+        'base_url'   => env('GEMINI_BASE_URL', 'https://generativelanguage.googleapis.com/v1beta'),
+        'timeout'    => (int) env('GEMMA_TIMEOUT', 20),
+        'mock_allow' => (bool) env('VISION_MOCK_ALLOW', false),
     ],
 
 ];

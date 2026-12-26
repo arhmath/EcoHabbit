@@ -91,17 +91,17 @@ export default function ScanPage() {
       invalidate('dashboard', 'profile', 'history', 'leaderboard')
       if (out.total_items > 0) toast.ok(`+${out.xp_earned} XP dan +${out.points_earned} poin.`)
     } catch (e) {
-      if ((e as Error).name === 'AbortError') return
+      const errObj = e as { name?: string; code?: string }
+      if (errObj?.name === 'AbortError' || errObj?.name === 'CanceledError' || errObj?.code === 'ERR_CANCELED') return
       setError(toApiError(e).message)
       setPhase('live')
     }
   }
 
   const again = () => { setResult(null); setError(''); setPhase('live') }
-  // Scan adalah bagian menu Misi: tutup kembali ke halaman asal (dashboard atau Misi), atau ke Misi bila dibuka langsung.
   const close = () => { abort.current?.abort(); if (window.history.state?.idx > 0) navigate(-1); else navigate('/challenges', { replace: true }) }
 
-  const boxes: CamBox[] = detections.map((d, i) => ({ key: i, label: `${WASTE_NAME[d.category]} ${Math.round(d.confidence * 100)}%`, box: d.box }))
+  const boxes: CamBox[] = detections.map((d, i) => ({ key: i, label: `${WASTE_NAME[d.category] ?? d.category} ${Math.round(d.confidence * 100)}%`, box: d.box }))
   const summary = useMemo(() => {
     const m = new Map<string, number>()
     detections.forEach((d) => m.set(d.category, (m.get(d.category) ?? 0) + 1))
@@ -140,10 +140,10 @@ export default function ScanPage() {
               {result.items.map((it) => (
                 <li key={it.category} className="rounded-2xl border-2 border-leaf/25 p-2.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-display font-bold">{WASTE_NAME[it.category]} <Pill tone="soft">{tip(it.category)?.kind ?? ''}</Pill></span>
+                    <span className="font-display font-bold">{WASTE_NAME[it.category] ?? it.category} <Pill tone="soft">{tip(it.category)?.kind ?? 'sampah'}</Pill></span>
                     <span className="font-display text-xl font-extrabold">{it.quantity}</span>
                   </div>
-                  {tip(it.category)?.tip && <p className="mt-1 text-xs text-leaf/70">{tip(it.category)?.tip}</p>}
+                  {tip(it.category)?.tip && <p className="mt-1 text-xs text-leaf/80">{tip(it.category)?.tip}</p>}
                 </li>
               ))}
             </ul>

@@ -13,13 +13,10 @@ export default function Hud() {
 
   return (
     <div className="border-b-2 border-leaf bg-white">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-3 text-sm text-leaf/75">
-        <span className="flex items-center gap-2">
-          <span className="relative flex size-2.5">
-            <span className="absolute inline-flex size-full animate-ping rounded-full bg-leaf-600 opacity-75 motion-reduce:animate-none" />
-            <span className="relative inline-flex size-2.5 rounded-full bg-leaf" />
-          </span>
-          Misi harian aktif
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-3 text-sm text-leaf/80">
+        <span className="flex items-center gap-2 font-medium">
+          <span aria-hidden="true" className="inline-flex size-2.5 rounded-full bg-leaf" />
+          Waktu reset misi harian (00:00 WIB)
         </span>
         <span className="hidden sm:inline">Tanamanmu tumbuh setiap hari</span>
         <span className="font-display font-semibold text-leaf tabular-nums">{time} WIB</span>

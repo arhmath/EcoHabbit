@@ -57,4 +57,9 @@ class Challenge extends Model
     {
         return $this->hasMany(UserChallenge::class);
     }
+
+    public function todaySubmissions(): HasMany
+    {
+        return $this->hasMany(WasteSubmission::class, 'challenge_id');
+    }
 }

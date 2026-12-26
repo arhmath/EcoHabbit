@@ -22,7 +22,7 @@ export default function Footer() {
           <span key={i} aria-hidden="true" className="fl inline-block">{c}</span>
         ))}
       </p>
-      <p className="mt-6 text-sm text-white/60">© {new Date().getFullYear()} EcoHabbit. Capstone Project.</p>
+      <p className="mt-6 text-sm text-white/75">© {new Date().getFullYear()} EcoHabbit. Capstone Project.</p>
     </footer>
   )
 }

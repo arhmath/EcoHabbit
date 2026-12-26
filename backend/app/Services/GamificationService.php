@@ -17,31 +17,33 @@ class GamificationService
         int $xp,
         int $points,
         string $sourceType,
-        ?int $sourceId = null
+        ?int $sourceId = null,
+        bool $deduplicateBySource = true
     ): array {
         if ($xp < 0 || $points < 0) {
             throw new InvalidArgumentException('XP dan poin reward tidak boleh bernilai negatif.');
         }
 
-        return DB::transaction(function () use ($user, $xp, $points, $sourceType, $sourceId) {
-            // 1. Kunci baris user di level DB untuk mencegah race condition
+        return DB::transaction(function () use ($user, $xp, $points, $sourceType, $sourceId, $deduplicateBySource) {
             $lockedUser = User::with('level')->whereKey($user->id)->lockForUpdate()->firstOrFail();
 
-            // 2. Idempotency check: cegah pemberian hadiah ganda untuk sumber & ID yang sama
-            if ($sourceId !== null) {
+            // Idempotency check prevents duplicate rewards without mutating existing streak state.
+            if ($deduplicateBySource && $sourceId !== null) {
                 $alreadyRewarded = PointTransaction::where('user_id', $lockedUser->id)
                     ->where('source_type', $sourceType)
                     ->where('source_id', $sourceId)
                     ->exists();
 
                 if ($alreadyRewarded) {
-                    return $this->buildSummary($lockedUser, 0, 0, false, null, $this->touchStreak($lockedUser));
+                    $existingStreak = Streak::where('user_id', $lockedUser->id)->first()
+                        ?? new Streak(['current_streak' => 0, 'longest_streak' => 0]);
+
+                    return $this->buildSummary($lockedUser, 0, 0, false, null, $existingStreak);
                 }
             }
 
-            // 3. Mutasi state di memori
             [$leveledUp, $newLevel] = $this->applyXpAndLevel($lockedUser, $xp);
-            $this->applyPoints($lockedUser, $points, $sourceType, $sourceId);
+            $this->applyPoints($lockedUser, $points, $sourceType, $sourceId, $xp);
 
             // 4. Simpan ke tabel users cukup 1x query UPDATE
             $lockedUser->save();
@@ -75,9 +77,9 @@ class GamificationService
         return [$leveledUp, $leveledUp ? $targetLevel : null];
     }
 
-    private function applyPoints(User $user, int $points, string $sourceType, ?int $sourceId): void
+    private function applyPoints(User $user, int $points, string $sourceType, ?int $sourceId, int $xp = 0): void
     {
-        if ($points === 0) {
+        if ($points === 0 && ($xp === 0 || $sourceId === null)) {
             return;
         }
 

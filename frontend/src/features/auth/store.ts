@@ -30,7 +30,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     set({ user, status: 'authenticated', notice: null })
   },
 
-  // AUTH-05: pulihkan token lalu validasi lewat GET /me.
   bootstrap: async () => {
     if (!getToken()) {
       set({ user: null, status: 'guest' })
@@ -40,13 +39,13 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       const user = await authApi.fetchMe()
       set({ user, status: 'authenticated' })
     } catch (e) {
-      // Hanya 401 yang membuang token. Putus jaringan tidak boleh mengeluarkan user.
-      if (e instanceof ApiError && e.status === 401) clearToken()
-      if (get().status === 'booting') set({ user: null, status: 'guest' })
+      if (e instanceof ApiError && (e.status === 401 || e.status === 403)) {
+        clearToken()
+      }
+      if (get().status === 'booting') set({ user: null, status: 'guest', notice: null })
     }
   },
 
-  // AUTH-03: hapus token dan seluruh cache data.
   logout: async () => {
     try {
       await authApi.logout()
@@ -58,9 +57,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     set({ user: null, status: 'guest', notice: null })
   },
 
-  // AUTH-04: dipanggil interceptor saat respons 401.
   expire: () => {
-    const wasIn = get().status !== 'guest'
+    const wasIn = get().status === 'authenticated'
     clearToken()
     clearResourceCache()
     set({ user: null, status: 'guest', notice: wasIn ? 'Sesi Anda berakhir. Silakan masuk kembali.' : null })

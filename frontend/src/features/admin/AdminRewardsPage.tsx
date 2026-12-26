@@ -13,9 +13,9 @@ import Segmented from '../../components/ui/Segmented'
 import { Async, Skeleton } from '../../components/ui/States'
 import { toast } from '../../components/ui/Toast'
 import { invalidate, useResource } from '../../hooks/useResource'
+import { REWARD_TYPE_LABEL } from '../../lib/constants'
 import { fmtDate, num } from '../../lib/format'
 import type { Redemption, Reward } from '../../types/domain'
-import { TYPE_LABEL } from '../rewards/RewardsPage'
 
 type Tab = 'rewards' | 'redemptions'
 const blank = { title: '', description: '', terms: '', partner: '', type: 'voucher', points_price: '100', stock: '10', valid_until: '', is_active: true }
@@ -42,8 +42,8 @@ function RewardForm({ edit, init, onClose }: { edit: Reward | null; init: Form |
     if (f.description.trim().length < 10) e.description = 'Deskripsi minimal 10 karakter.'
     if (f.terms.trim().length < 5) e.terms = 'Syarat dan ketentuan wajib diisi.'
     if (!f.partner.trim()) e.partner = 'Nama mitra wajib diisi.'
-    if (!Number.isInteger(Number(f.points_price)) || Number(f.points_price) < 1) e.points_price = 'Harga poin minimal 1.'
-    if (!Number.isInteger(Number(f.stock)) || Number(f.stock) < 0) e.stock = 'Stok tidak boleh negatif.'
+    if (f.points_price.trim() === '' || !Number.isInteger(Number(f.points_price)) || Number(f.points_price) < 1) e.points_price = 'Harga poin minimal 1.'
+    if (f.stock.trim() === '' || !Number.isInteger(Number(f.stock)) || Number(f.stock) < 0) e.stock = 'Stok wajib berupa angka 0 atau lebih.'
     if (!f.valid_until) e.valid_until = 'Tanggal berlaku wajib diisi.'
     setErrs(e)
     if (Object.keys(e).length) return
@@ -102,8 +102,8 @@ function Rewards() {
     }
   }
   const cols: Column<Reward>[] = [
-    { key: 't', header: 'Reward', render: (r) => <><p className="font-semibold">{r.title}</p><p className="text-xs text-leaf/70">{r.partner}</p></> },
-    { key: 'ty', header: 'Jenis', render: (r) => <Pill tone="soft">{TYPE_LABEL[r.type]}</Pill> },
+    { key: 't', header: 'Reward', render: (r) => <><p className="font-semibold">{r.title}</p><p className="text-xs text-leaf/80">{r.partner}</p></> },
+    { key: 'ty', header: 'Jenis', render: (r) => <Pill tone="soft">{REWARD_TYPE_LABEL[r.type] ?? r.type}</Pill> },
     { key: 'p', header: 'Harga', render: (r) => `${num(r.points_price)} poin`, align: 'right' },
     { key: 's', header: 'Stok', render: (r) => (r.stock === 0 ? <Pill tone="bad">Habis</Pill> : r.stock), align: 'right' },
     { key: 'v', header: 'Berlaku', render: (r) => fmtDate(r.valid_until) },
@@ -131,7 +131,7 @@ function Redemptions() {
   const res = useResource('admin:redemptions', getAdminRedemptions)
   const cols: Column<Redemption>[] = [
     { key: 'u', header: 'User', render: (r) => r.user_name ?? '-' },
-    { key: 'r', header: 'Reward', render: (r) => <><p className="font-semibold">{r.reward_title}</p><p className="text-xs text-leaf/70">{r.partner}</p></> },
+    { key: 'r', header: 'Reward', render: (r) => <><p className="font-semibold">{r.reward_title}</p><p className="text-xs text-leaf/80">{r.partner}</p></> },
     { key: 'c', header: 'Kode', render: (r) => <code className="font-mono text-xs font-bold">{r.code}</code> },
     { key: 'p', header: 'Poin', render: (r) => num(r.points_spent), align: 'right' },
     { key: 's', header: 'Status', render: (r) => <StatusPill status={r.status} /> },

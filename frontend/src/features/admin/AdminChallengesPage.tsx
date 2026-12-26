@@ -104,7 +104,8 @@ function ChallengeForm({ edit, init, onClose }: { edit: Challenge | null; init: 
             {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>Level {n}</option>)}
           </Select>
           <Select label="Verifikasi" value={f.verification} onChange={set('verification')}>
-            <option value="photo">Foto bukti</option>
+            <option value="photo">Foto bukti (AI Vision)</option>
+            <option value="yolo">Deteksi sampah (AI YOLO)</option>
             <option value="none">Tanpa foto</option>
           </Select>
           <Field label="XP" type="number" inputMode="numeric" value={f.xp_reward} onChange={set('xp_reward')} error={errs.xp_reward} />
@@ -138,7 +139,7 @@ function Challenges() {
     }
   }
   const cols: Column<Challenge>[] = [
-    { key: 't', header: 'Tantangan', render: (c) => <><p className="font-semibold">{c.title}</p><p className="text-xs text-leaf/70">{c.category}{c.ends_at ? ` · sampai ${fmtDateTime(c.ends_at)}` : ''}</p></> },
+    { key: 't', header: 'Tantangan', render: (c) => <><p className="font-semibold">{c.title}</p><p className="text-xs text-leaf/80">{c.category}{c.ends_at ? ` · sampai ${fmtDateTime(c.ends_at)}` : ''}</p></> },
     { key: 'ty', header: 'Tipe', render: (c) => <Pill tone={c.type === 'dynamic' ? 'warn' : 'soft'}>{c.type === 'dynamic' ? 'Dadakan' : 'Harian'}</Pill> },
     { key: 'l', header: 'Level', render: (c) => c.level_required, align: 'right' },
     { key: 'x', header: 'XP', render: (c) => num(c.xp_reward), align: 'right' },
@@ -188,7 +189,7 @@ function Monitor() {
     }
   }
   const cols: Column<AdminUser>[] = [
-    { key: 'n', header: 'User', render: (u) => <><p className="font-semibold">{u.name}</p><p className="text-xs text-leaf/70">{u.email}</p></> },
+    { key: 'n', header: 'User', render: (u) => <><p className="font-semibold">{u.name}</p><p className="text-xs text-leaf/80">{u.email}</p></> },
     { key: 'l', header: 'Level', render: (u) => u.level, align: 'right' },
     { key: 'x', header: 'XP', render: (u) => num(u.xp), align: 'right' },
     { key: 'p', header: 'Poin', render: (u) => num(u.points), align: 'right' },

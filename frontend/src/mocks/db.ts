@@ -331,6 +331,10 @@ export async function createWasteLog(file: File, signal?: AbortSignal): Promise<
     s.scans += 1
   }
   s.wasteLogs.unshift(result)
+  while (s.wasteLogs.length > 10) {
+    const old = s.wasteLogs.pop()
+    if (old?.image_url.startsWith('blob:')) URL.revokeObjectURL(old.image_url)
+  }
   return result
 }
 

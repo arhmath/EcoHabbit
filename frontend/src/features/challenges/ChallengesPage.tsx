@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { getDashboardSummary, getMissions, getSubmission, submitMission } from '../../api/resources'
 import { toApiError } from '../../api/errors'
 import Icon from '../../components/Icon'
@@ -7,7 +7,7 @@ import Card from '../../components/ui/Card'
 import Modal from '../../components/ui/Modal'
 import PageHeader from '../../components/ui/PageHeader'
 import Pill, { StatusPill } from '../../components/ui/Pill'
-import { Async, Skeleton } from '../../components/ui/States'
+import { Async, EmptyState, Skeleton } from '../../components/ui/States'
 import { toast } from '../../components/ui/Toast'
 import { invalidate, useResource } from '../../hooks/useResource'
 import type { Mission, Submission } from '../../types/domain'
@@ -16,17 +16,25 @@ import ScanCard from '../scan/ScanCard'
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
-// CH-01..CH-08: daftar misi, terkunci, kirim bukti foto langsung dari kamera (tanpa galeri), status verifikasi, modal level-up.
 export default function ChallengesPage() {
   const res = useResource('missions', getMissions)
   const summary = useResource('dashboard:summary', getDashboardSummary)
   const [busy, setBusy] = useState<number | null>(null)
   const [levelUp, setLevelUp] = useState<string | null>(null)
   const [cameraFor, setCameraFor] = useState<Mission | null>(null)
+  const mountedRef = useRef(true)
+
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
 
   const refresh = () => invalidate('missions', 'dashboard', 'profile', 'history', 'leaderboard')
 
   const finish = (m: Mission, s: Submission) => {
+    if (!mountedRef.current) return
     if (s.status === 'verified' && s.result) {
       toast.ok(`+${s.result.xp_earned} XP dan +${s.result.points_earned} poin dari "${m.title}".`)
       if (s.result.leveled_up) setLevelUp(s.result.new_level_name)
@@ -37,16 +45,18 @@ export default function ChallengesPage() {
     setBusy(m.id)
     try {
       let s = await submitMission(m.id, file)
-      for (let i = 0; s.status === 'pending' && i < 20; i++) {
+      for (let i = 0; mountedRef.current && s.status === 'pending' && i < 20; i++) {
         await wait(1200)
+        if (!mountedRef.current) return
         s = await getSubmission(s.id)
       }
+      if (!mountedRef.current) return
       finish(m, s)
       if (s.status === 'pending') toast.info('Verifikasi masih berjalan. Cek lagi sebentar.')
     } catch (e) {
-      toast.err(toApiError(e).message)
+      if (mountedRef.current) toast.err(toApiError(e).message)
     } finally {
-      setBusy(null)
+      if (mountedRef.current) setBusy(null)
       refresh()
     }
   }
@@ -64,36 +74,41 @@ export default function ChallengesPage() {
       </div>
       <h2 className="rise mb-4 font-display text-2xl font-extrabold">Misi harian</h2>
       <Async res={res} skeleton={<div className="grid gap-5 md:grid-cols-2">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-44" />)}</div>}>
-        {(list) => (
-          <ul className="grid gap-5 md:grid-cols-2">
-            {list.map((m, i) => {
-              const done = m.today_status === 'verified' || m.today_status === 'pending'
-              const disabled = m.locked || m.quota_left <= 0 || done
-              return (
-                <li key={m.id}>
-                  <Card tone={m.locked ? 'white' : done ? 'soft' : 'white'} lift={!m.locked} style={{ ['--i' as string]: i }} className={m.locked ? 'opacity-70' : ''}>
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <Pill tone="soft">{m.category}</Pill>
-                        <h2 className="mt-2 font-display text-xl font-extrabold">{m.title}</h2>
+        {(list) =>
+          list.length === 0 ? (
+            <EmptyState title="Belum ada misi aktif" body="Misi baru belum tersedia saat ini. Kamu tetap bisa mengumpulkan XP dan poin lewat Scan sampah di atas." />
+          ) : (
+            <ul className="grid gap-5 md:grid-cols-2">
+              {list.map((m, i) => {
+                const done = m.today_status === 'verified' || m.today_status === 'pending'
+                const disabled = m.locked || m.quota_left <= 0 || done
+                const needsCamera = m.verification !== 'none'
+                return (
+                  <li key={m.id}>
+                    <Card tone={m.locked ? 'white' : done ? 'soft' : 'white'} lift={!m.locked} style={{ ['--i' as string]: i }} className={m.locked ? 'opacity-80' : ''}>
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <Pill tone="soft">{m.category}</Pill>
+                          <h2 className="mt-2 font-display text-xl font-extrabold">{m.title}</h2>
+                        </div>
+                        {m.locked ? <Icon name="lock" className="size-6" /> : <StatusPill status={m.today_status} />}
                       </div>
-                      {m.locked ? <Icon name="lock" className="size-6" /> : <StatusPill status={m.today_status} />}
-                    </div>
-                    <p className="mt-2 text-sm text-leaf/75">{m.locked ? `Terbuka di level ${m.level_required} (${m.unlock_xp} XP).` : m.description}</p>
-                    {m.rejection_reason && <p role="alert" className="mt-2 rounded-xl bg-red-100 p-2 text-sm text-red-900">{m.rejection_reason}</p>}
-                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-                      <p className="text-sm font-bold">+{m.xp_reward} XP · +{m.points_reward} poin</p>
-                      <Btn small variant="zest" disabled={disabled} loading={busy === m.id} onClick={() => act(m)}>
-                        <Icon name={m.verification === 'photo' ? 'camera' : 'check'} className="size-4" />
-                        {m.quota_left <= 0 && !m.locked ? 'Kuota habis' : m.verification === 'photo' ? (m.today_status === 'rejected' ? 'Foto ulang' : 'Buka kamera') : 'Selesai'}
-                      </Btn>
-                    </div>
-                  </Card>
-                </li>
-              )
-            })}
-          </ul>
-        )}
+                      <p className="mt-2 text-sm text-leaf/80">{m.locked ? `Terbuka di level ${m.level_required} (${m.unlock_xp} XP).` : m.description}</p>
+                      {m.rejection_reason && <p role="alert" className="mt-2 rounded-xl bg-red-100 p-2 text-sm text-red-900">{m.rejection_reason}</p>}
+                      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                        <p className="text-sm font-bold">+{m.xp_reward} XP · +{m.points_reward} poin</p>
+                        <Btn small variant="zest" disabled={disabled} loading={busy === m.id} onClick={() => act(m)}>
+                          <Icon name={needsCamera ? 'camera' : 'check'} className="size-4" />
+                          {m.quota_left <= 0 && !m.locked ? 'Kuota habis' : needsCamera ? (m.today_status === 'rejected' ? 'Foto ulang' : 'Buka kamera') : 'Selesai'}
+                        </Btn>
+                      </div>
+                    </Card>
+                  </li>
+                )
+              })}
+            </ul>
+          )
+        }
       </Async>
       <CameraCapture
         open={cameraFor !== null}

@@ -15,6 +15,8 @@ return [
 
     'default' => env('FILESYSTEM_DISK', 'local'),
 
+    'waste_disk' => env('WASTE_STORAGE_DISK'),
+
     /*
     |--------------------------------------------------------------------------
     | Filesystem Disks

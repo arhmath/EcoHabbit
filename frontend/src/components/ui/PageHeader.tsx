@@ -9,7 +9,7 @@ export default function PageHeader({ eyebrow, title, note, actions }: { eyebrow:
       <div>
         <p className="font-display text-sm font-bold text-leaf-600">{eyebrow}</p>
         <h1 className="mt-1 font-display text-4xl leading-none font-extrabold tracking-tight md:text-5xl">{title}</h1>
-        {note && <p className="mt-3 max-w-xl text-leaf/70">{note}</p>}
+        {note && <p className="mt-3 max-w-xl text-leaf/80">{note}</p>}
       </div>
       {actions}
     </header>

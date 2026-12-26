@@ -10,11 +10,12 @@ class LevelResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id'               => $this->id,
-            'level_number'     => $this->level_number,
+            'id'               => (int) $this->id,
+            'level'            => (int) $this->level_number,
+            'level_number'     => (int) $this->level_number,
             'name'             => $this->name,
-            'min_xp'           => $this->min_xp,
-            'can_create_event' => $this->can_create_event,
+            'min_xp'           => (int) $this->min_xp,
+            'can_create_event' => (bool) $this->can_create_event,
             'description'      => $this->description,
         ];
     }

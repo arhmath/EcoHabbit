@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { register as registerAccount } from '../../api/auth'
-import Button from '../../components/ui/Button'
+import { Btn } from '../../components/ui/Btn'
 import Field from '../../components/ui/Field'
 import { applyServerError } from './formUtils'
 import { registerSchema, type RegisterValues } from './schemas'
@@ -40,9 +40,9 @@ export default function RegisterForm() {
       <Field label="Email" type="email" autoComplete="email" inputMode="email" placeholder="nama@email.com" error={errors.email?.message} {...register('email')} />
       <Field label="Password" type="password" autoComplete="new-password" placeholder="Minimal 8 karakter" error={errors.password?.message} {...register('password')} />
       <Field label="Konfirmasi password" type="password" autoComplete="new-password" placeholder="Ulangi password" error={errors.password_confirmation?.message} {...register('password_confirmation')} />
-      <Button type="submit" loading={isSubmitting}>
+      <Btn type="submit" className="h-12 w-full" loading={isSubmitting}>
         {isSubmitting ? 'Membuat akun…' : 'Daftar sekarang'}
-      </Button>
+      </Btn>
     </form>
   )
 }

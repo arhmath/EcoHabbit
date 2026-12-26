@@ -23,6 +23,7 @@ class PointTransaction extends Model
     {
         return [
             'amount'     => 'integer',
+            'source_id'  => 'integer',
             'created_at' => 'datetime',
         ];
     }

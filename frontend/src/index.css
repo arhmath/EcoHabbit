@@ -17,16 +17,38 @@
 }
 
 html { background: var(--color-ink); color: var(--color-mist); }
-/* Versi aplikasi: tanpa kilat sentuh, tanpa bounce halaman, dan tombol tidak memicu zoom dobel-ketuk. */
 html { -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none; -webkit-text-size-adjust: 100%; }
 button, a, label, select, summary { touch-action: manipulation; }
+a[href],
+button:not(:disabled),
+summary,
+select:not(:disabled),
+label[for],
+label:has(input:not(:disabled)),
+input[type="checkbox"]:not(:disabled),
+input[type="radio"]:not(:disabled),
+[role="button"]:not([aria-disabled="true"]),
+[role="tab"]:not([aria-disabled="true"]),
+[role="switch"]:not([aria-disabled="true"]) {
+  cursor: pointer;
+}
+button:disabled,
+select:disabled,
+input:disabled,
+[aria-disabled="true"] {
+  cursor: not-allowed;
+}
 body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 ::selection { background: var(--color-sage); color: var(--color-ink); }
-a:focus-visible, button:focus-visible { outline: 2px solid var(--color-mist); outline-offset: 3px; }
-/* Landing bertema terang: ring fokus harus gelap agar terlihat. */
-.theme-light a:focus-visible, .theme-light button:focus-visible { outline-color: var(--color-leaf); }
+a:focus-visible, button:focus-visible, summary:focus-visible, [role="button"]:focus-visible { outline: 2px solid var(--color-mist); outline-offset: 3px; }
+.theme-light a:focus-visible,
+.theme-light button:focus-visible,
+.theme-light summary:focus-visible,
+.theme-light [role="button"]:focus-visible {
+  outline-color: var(--color-leaf);
+}
 
 /* Animasi masuk dari bawah, sama arahnya dengan transisi antar halaman. Jeda berurutan lewat --i. */
 @keyframes rise { from { opacity: 0; transform: translateY(2.5rem); } to { opacity: 1; transform: none; } }

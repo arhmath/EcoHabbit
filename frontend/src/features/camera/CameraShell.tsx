@@ -63,21 +63,48 @@ interface Props {
  */
 export default function CameraShell({ cam, title, hint, onClose, onShutter, busy, shutterLabel = 'Ambil foto', boxes = [], above, controls, frame = true, freezeSrc }: Props) {
   const [stage, size] = useSize<HTMLDivElement>()
+  const dialogRef = useRef<HTMLDivElement>(null)
+  const closeBtnRef = useRef<HTMLButtonElement>(null)
+  const flashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const [flash, setFlash] = useState(false)
   const mirror = cam.facing === 'user'
 
   useEffect(() => {
-    const prev = document.body.style.overflow
+    const prevOverflow = document.body.style.overflow
+    const prevActive = document.activeElement as HTMLElement | null
     document.body.style.overflow = 'hidden'
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    closeBtnRef.current?.focus()
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose()
+        return
+      }
+      if (e.key === 'Tab' && dialogRef.current) {
+        const focusables = Array.from(
+          dialogRef.current.querySelectorAll<HTMLElement>('button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])'),
+        )
+        if (focusables.length === 0) return
+        const first = focusables[0]
+        const last = focusables[focusables.length - 1]
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault()
+          last.focus()
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault()
+          first.focus()
+        }
+      }
+    }
     window.addEventListener('keydown', onKey)
     return () => {
-      document.body.style.overflow = prev
+      if (flashTimerRef.current) clearTimeout(flashTimerRef.current)
+      document.body.style.overflow = prevOverflow
       window.removeEventListener('keydown', onKey)
+      prevActive?.focus?.()
     }
   }, [onClose])
 
-  // object-cover: video diperbesar menutupi layar dan sisanya terpotong, jadi koordinat kotak ikut dihitung ulang.
   const place = (b: CamBox['box']): CSSProperties => {
     if (!cam.dims || !size.w) return { display: 'none' }
     const s = Math.max(size.w / cam.dims.w, size.h / cam.dims.h)
@@ -90,17 +117,18 @@ export default function CameraShell({ cam, title, hint, onClose, onShutter, busy
 
   const shoot = () => {
     setFlash(true)
-    setTimeout(() => setFlash(false), 160)
+    if (flashTimerRef.current) clearTimeout(flashTimerRef.current)
+    flashTimerRef.current = setTimeout(() => setFlash(false), 160)
     onShutter?.()
   }
 
   const problem = PROBLEM[cam.status]
 
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label={title} className="theme-light fixed inset-0 z-[70] flex flex-col bg-ink text-white">
+    <div ref={dialogRef} data-camera-open="true" role="dialog" aria-modal="true" aria-label={title} className="theme-light fixed inset-0 z-[70] flex flex-col bg-ink text-white">
       <div ref={stage} className="absolute inset-0 overflow-hidden">
-        <video ref={cam.videoRef} onLoadedMetadata={cam.onMetadata} playsInline muted autoPlay aria-label="Tampilan kamera langsung" className="absolute inset-0 size-full object-cover" style={mirror ? { transform: 'scaleX(-1)' } : undefined} />
-        {freezeSrc && <img src={freezeSrc} alt="Pratinjau foto yang baru diambil" className="absolute inset-0 size-full object-cover" />}
+        <video ref={cam.videoRef} width={cam.dims?.w ?? 1280} height={cam.dims?.h ?? 720} onLoadedMetadata={cam.onMetadata} playsInline muted autoPlay aria-label="Tampilan kamera langsung" className="absolute inset-0 size-full object-cover" style={mirror ? { transform: 'scaleX(-1)' } : undefined} />
+        {freezeSrc && <img src={freezeSrc} width={cam.dims?.w ?? 1280} height={cam.dims?.h ?? 720} alt="Pratinjau foto yang baru diambil" className="absolute inset-0 size-full object-cover" style={mirror ? { transform: 'scaleX(-1)' } : undefined} />}
         {boxes.map((b) => (
           <div key={b.key} aria-hidden="true" className="pointer-events-none absolute rounded-xl border-2 border-zest shadow-[0_0_0_2px_rgba(5,31,32,0.55)] transition-[left,top,width,height] duration-500 ease-out" style={place(b.box)}>
             <span className="absolute -top-0.5 left-2 -translate-y-full rounded-full border-2 border-leaf bg-zest px-2.5 py-0.5 text-xs font-bold whitespace-nowrap text-leaf">{b.label}</span>
@@ -121,7 +149,7 @@ export default function CameraShell({ cam, title, hint, onClose, onShutter, busy
       {/* Bar atas */}
       <div className="relative z-10 bg-gradient-to-b from-ink/85 to-transparent px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-10">
         <div className="mx-auto flex max-w-xl items-center justify-between gap-3">
-          <button type="button" onClick={onClose} aria-label="Tutup kamera" className="flex size-12 shrink-0 items-center justify-center rounded-full border-2 border-leaf bg-white text-leaf shadow-[3px_3px_0_0_var(--color-zest)] hover:bg-zest-soft">
+          <button ref={closeBtnRef} type="button" onClick={onClose} aria-label="Tutup kamera" className="flex size-12 shrink-0 items-center justify-center rounded-full border-2 border-leaf bg-white text-leaf shadow-[3px_3px_0_0_var(--color-zest)] hover:bg-zest-soft">
             <Icon name="x" />
           </button>
           <p className="truncate rounded-full border-2 border-zest bg-leaf px-4 py-2 font-display text-sm font-bold text-zest">{title}</p>

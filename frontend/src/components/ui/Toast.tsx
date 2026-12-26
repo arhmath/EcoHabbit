@@ -45,7 +45,7 @@ export function ToastHost() {
       {items.map((t) => (
         <div key={t.id} className={`anim-rise pointer-events-auto flex max-w-md items-center gap-3 rounded-2xl border-2 border-leaf py-3 pr-2 pl-4 text-sm font-semibold shadow-[4px_4px_0_0_var(--color-leaf)] ${tones[t.tone]}`}>
           <span>{t.text}</span>
-          <button type="button" onClick={() => drop(t.id)} aria-label="Tutup pemberitahuan" className="flex size-9 shrink-0 items-center justify-center rounded-full hover:bg-leaf/10">
+          <button type="button" onClick={() => drop(t.id)} aria-label="Tutup pemberitahuan" className="flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-leaf/10">
             <Icon name="x" className="size-4" />
           </button>
         </div>
