@@ -19,6 +19,10 @@ class EnsureRole
             return response()->json(['message' => 'Unauthenticated.'], 401);
         }
 
+        if ($user->is_active === false) {
+            return response()->json(['message' => 'Akun Anda dinonaktifkan oleh admin.'], 403);
+        }
+
         if (! in_array($user->role, $roles, true)) {
             return response()->json(['message' => 'Anda tidak memiliki akses ke sumber daya ini.'], 403);
         }

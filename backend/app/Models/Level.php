@@ -14,6 +14,8 @@ class Level extends Model
     protected function casts(): array
     {
         return [
+            'level_number'     => 'integer',
+            'min_xp'           => 'integer',
             'can_create_event' => 'boolean',
         ];
     }

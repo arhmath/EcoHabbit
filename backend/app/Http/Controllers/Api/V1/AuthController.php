@@ -18,21 +18,25 @@ class AuthController extends Controller
     {
         $data = $request->validated();
 
+        if (Level::count() === 0) {
+            app(\Database\Seeders\LevelSeeder::class)->run();
+        }
+
         $user = new User([
-            'name'     => $data['name'],
-            'email'    => $data['email'],
-            'password' => $data['password'], // di-hash otomatis oleh cast 'hashed'
+            'name'     => trim($data['name']),
+            'email'    => strtolower(trim($data['email'])),
+            'password' => $data['password'],
         ]);
-        // role default 'user' dari DB; level awal selalu Level 1
         $user->level_id = Level::where('level_number', 1)->value('id');
         $user->save();
+        $user->refresh();
 
         $token = $user->createToken($data['device_name'] ?? 'api')->plainTextToken;
 
         return response()->json([
             'message' => 'Registrasi berhasil.',
             'data'    => [
-                'user'       => new UserResource($user->load('level')),
+                'user'       => new UserResource($user->load(['level', 'streak'])),
                 'token'      => $token,
                 'token_type' => 'Bearer',
             ],
@@ -41,9 +45,9 @@ class AuthController extends Controller
 
     public function login(LoginRequest $request): JsonResponse
     {
-        $user = User::where('email', $request->input('email'))->first();
+        $email = strtolower(trim((string) $request->input('email')));
+        $user = User::whereRaw('LOWER(email) = ?', [$email])->first();
 
-        // Pesan sama untuk email salah dan password salah (tidak membocorkan email terdaftar)
         if (! $user || ! Hash::check($request->input('password'), $user->password)) {
             return response()->json(['message' => 'Email atau password salah.'], 401);
         }
@@ -57,7 +61,7 @@ class AuthController extends Controller
         return response()->json([
             'message' => 'Login berhasil.',
             'data'    => [
-                'user'       => new UserResource($user->load('level')),
+                'user'       => new UserResource($user->load(['level', 'streak'])),
                 'token'      => $token,
                 'token_type' => 'Bearer',
             ],
@@ -83,7 +87,7 @@ class AuthController extends Controller
     public function me(Request $request): JsonResponse
     {
         return response()->json([
-            'data' => new UserResource($request->user()->load('level')),
+            'data' => new UserResource($request->user()->load(['level', 'streak'])),
         ]);
     }
 }

@@ -164,16 +164,12 @@ export default function Levels() {
       tl.fromTo(`.dot-${i}`, { backgroundColor: '#ffffff', scale: 1 }, { backgroundColor: '#0b4a3a', scale: 1.25, duration: 0.2 }, i)
     }
 
-    // Spora melayang terus menerus, terlepas dari scroll.
-    gsap.to('.spore', {
+    tl.to('.spore', {
       y: -36,
       x: (i: number) => (i % 2 ? 14 : -14),
-      duration: 2.6,
-      repeat: -1,
-      yoyo: true,
-      ease: 'sine.inOut',
-      stagger: 0.3,
-    })
+      duration: N,
+      stagger: 0.15,
+    }, 0)
   })
 
   return (
@@ -181,7 +177,7 @@ export default function Levels() {
       <div className="mx-auto grid w-full max-w-6xl items-center gap-8 px-6 py-20 md:grid-cols-2 md:gap-14">
         <div>
           <h2 className="font-display text-4xl font-bold tracking-tight md:text-6xl">Setiap kebiasaan menumbuhkan tanamanmu.</h2>
-          <p className="mt-4 max-w-md text-lg text-leaf/70">Scroll untuk melihat tanamanmu tumbuh dari bibit sampai pohon.</p>
+          <p className="mt-4 max-w-md text-lg text-leaf/80">Scroll untuk melihat tanamanmu tumbuh dari bibit sampai pohon.</p>
 
           <div className="relative mt-8 h-44 md:h-48" aria-live="polite">
             {levels.map((l, i) => (
@@ -190,7 +186,7 @@ export default function Levels() {
                   Lv {i + 1}
                 </p>
                 <p className="mt-3 inline-block rounded-full bg-zest px-4 py-1 font-display text-xl font-bold text-leaf">{l.name}</p>
-                <p className="mt-3 max-w-sm text-leaf/70">{l.note}</p>
+                <p className="mt-3 max-w-sm text-leaf/80">{l.note}</p>
               </div>
             ))}
           </div>
@@ -201,7 +197,7 @@ export default function Levels() {
             </div>
             <ol className="mt-3 flex justify-between">
               {levels.map((l, i) => (
-                <li key={l.name} className="flex flex-col items-center gap-1 text-xs font-semibold text-leaf/70">
+                <li key={l.name} className="flex flex-col items-center gap-1 text-xs font-semibold text-leaf/80">
                   <span className={`dot-${i} size-4 rounded-full border-2 border-leaf bg-leaf`} />
                   Lv {i + 1}
                 </li>

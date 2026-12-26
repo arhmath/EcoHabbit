@@ -14,7 +14,8 @@ class WasteSubmission extends Model
         'user_id',
         'challenge_id',
         'image_key',
-        'status',         // 'pending' | 'confirmed' | 'rejected'
+        'status',
+        'rejection_reason',
         'xp_awarded',
         'points_awarded',
         'submitted_at',

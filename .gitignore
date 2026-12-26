@@ -31,3 +31,8 @@ node_modules/
 node_modules
 dist
 .DS_Store
+venv/
+__pycache__/
+*.pyc
+/backend/composer.phar
+/backend/database/*.sqlite

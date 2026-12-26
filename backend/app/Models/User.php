@@ -30,8 +30,10 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
-            'password' => 'hashed',
-            'is_active' => 'boolean',
+            'password'          => 'hashed',
+            'is_active'         => 'boolean',
+            'total_xp'          => 'integer',
+            'points_balance'    => 'integer',
         ];
     }
 
@@ -58,5 +60,20 @@ class User extends Authenticatable
     public function wasteSubmissions(): HasMany
     {
         return $this->hasMany(WasteSubmission::class);
+    }
+
+    public function redemptions(): HasMany
+    {
+        return $this->hasMany(Redemption::class);
+    }
+
+    public function events(): HasMany
+    {
+        return $this->hasMany(Event::class, 'created_by');
+    }
+
+    public function moduleCompletions(): HasMany
+    {
+        return $this->hasMany(ModuleCompletion::class);
     }
 }

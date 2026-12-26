@@ -55,19 +55,20 @@ export default function RouteTransition() {
           gsap
             .timeline({ onComplete: () => done() })
             .set(rootEl, { autoAlpha: 1, pointerEvents: 'auto' })
-            .fromTo(panelEl, { yPercent: 120 }, { yPercent: 0, duration: 0.8, ease: 'power4.inOut' })
-            .fromTo(lines, { yPercent: 110 }, { yPercent: 0, duration: 0.6, stagger: 0.1, ease: 'power4.out' }, '-=0.4')
+            .fromTo(panelEl, { yPercent: 120 }, { yPercent: 0, duration: 0.34, ease: 'power3.inOut' })
+            .fromTo(lines, { yPercent: 110 }, { yPercent: 0, duration: 0.26, stagger: 0.05, ease: 'power3.out' }, '-=0.2')
         })
-        // Rute (termasuk chunk lazy-nya) dimuat selagi layar tertutup.
         await navigateRef.current(to)
         window.scrollTo(0, 0)
         await new Promise<void>((done) => {
-          gsap.to(panelEl, { yPercent: -120, duration: 0.8, delay: 0.35, ease: 'power4.inOut', onComplete: () => done() })
+          gsap.to(panelEl, { yPercent: -120, duration: 0.34, delay: 0.08, ease: 'power3.inOut', onComplete: () => done() })
         })
       } finally {
         gsap.set(rootEl, { autoAlpha: 0, pointerEvents: 'none' })
         gsap.set(panelEl, { yPercent: 120 })
-        document.body.style.overflow = ''
+        if (!document.querySelector('[data-camera-open="true"]')) {
+          document.body.style.overflow = ''
+        }
         busy = false
       }
     }

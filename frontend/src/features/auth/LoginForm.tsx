@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { login } from '../../api/auth'
-import Button from '../../components/ui/Button'
+import { Btn } from '../../components/ui/Btn'
 import Field from '../../components/ui/Field'
 import { applyServerError } from './formUtils'
 import { loginSchema, type LoginValues } from './schemas'
@@ -42,9 +42,9 @@ export default function LoginForm() {
       )}
       <Field label="Email" type="email" autoComplete="email" inputMode="email" placeholder="nama@email.com" error={errors.email?.message} {...register('email')} />
       <Field label="Password" type="password" autoComplete="current-password" placeholder="Password akunmu" error={errors.password?.message} {...register('password')} />
-      <Button type="submit" loading={isSubmitting}>
+      <Btn type="submit" className="h-12 w-full" loading={isSubmitting}>
         {isSubmitting ? 'Memeriksa…' : 'Masuk ke EcoHabbit'}
-      </Button>
+      </Btn>
     </form>
   )
 }

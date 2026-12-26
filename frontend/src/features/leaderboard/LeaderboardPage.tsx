@@ -4,7 +4,7 @@ import Card from '../../components/ui/Card'
 import PageHeader from '../../components/ui/PageHeader'
 import Pill from '../../components/ui/Pill'
 import Segmented from '../../components/ui/Segmented'
-import { Async, Skeleton } from '../../components/ui/States'
+import { Async, EmptyState, Skeleton } from '../../components/ui/States'
 import { useResource } from '../../hooks/useResource'
 import { num } from '../../lib/format'
 import type { LeaderboardRow } from '../../types/domain'
@@ -35,9 +35,16 @@ export default function LeaderboardPage() {
           <div className="space-y-5">
             <Card tone="leaf">
               <p className="font-display text-sm font-bold text-zest">Posisimu</p>
-              <p className="font-display text-4xl font-extrabold sm:text-5xl">#{lb.me.rank} <span className="text-base font-bold text-white/80 sm:text-lg">· {num(lb.me.xp)} XP</span></p>
+              <p className="font-display text-4xl font-extrabold sm:text-5xl">
+                {lb.me.rank > 0 ? `#${lb.me.rank}` : 'Belum berperingkat'}{' '}
+                <span className="text-base font-bold text-white/85 sm:text-lg">· {num(lb.me.xp)} XP</span>
+              </p>
             </Card>
-            <ol aria-label="Peringkat 50 teratas" className="space-y-2">{lb.rows.map((r, i) => <Row key={r.user_id} r={r} i={i} />)}</ol>
+            {lb.rows.length === 0 ? (
+              <EmptyState title="Belum ada peringkat" body="Selesaikan misi atau scan sampah untuk menjadi yang pertama di papan peringkat." />
+            ) : (
+              <ol aria-label="Peringkat 50 teratas" className="space-y-2">{lb.rows.map((r, i) => <Row key={r.user_id} r={r} i={i} />)}</ol>
+            )}
           </div>
         )}
       </Async>

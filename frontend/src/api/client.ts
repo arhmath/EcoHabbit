@@ -2,10 +2,11 @@ import axios, { type AxiosError } from 'axios'
 import { getToken } from '../lib/tokenStorage'
 import { toApiError } from './errors'
 
-// Path relatif: dev lewat proxy Vite, produksi lewat reverse proxy Nginx (SRS NFR-08).
+const baseURL = (import.meta.env.VITE_API_URL?.trim() || '/api/v1').replace(/\/+$/, '')
+
 export const api = axios.create({
-  baseURL: '/api/v1',
-  timeout: 15_000,
+  baseURL,
+  timeout: 20_000,
   headers: { Accept: 'application/json' },
 })
 

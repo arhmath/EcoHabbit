@@ -24,6 +24,11 @@ function EventForm({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [f, setF] = useState(empty)
   const [errs, setErrs] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState(false)
+  const [wasOpen, setWasOpen] = useState(false)
+  if (open !== wasOpen) {
+    setWasOpen(open)
+    if (open) setErrs({})
+  }
   const set = (k: keyof typeof empty) => (e: { target: { value: string } }) => setF((s) => ({ ...s, [k]: e.target.value }))
 
   const submit = async () => {
@@ -35,7 +40,7 @@ function EventForm({ open, onClose }: { open: boolean; onClose: () => void }) {
     else if (isPast(wibInputToIso(f.starts_at))) e.starts_at = 'Waktu mulai harus di masa depan.'
     if (!f.ends_at) e.ends_at = 'Waktu selesai wajib diisi.'
     else if (f.starts_at && f.ends_at <= f.starts_at) e.ends_at = 'Waktu selesai harus setelah waktu mulai.'
-    const quota = Number(f.quota)
+    const quota = f.quota.trim() === '' ? NaN : Number(f.quota)
     if (!Number.isInteger(quota) || quota < 1 || quota > 1000) e.quota = 'Kuota 1 sampai 1000 orang.'
     setErrs(e)
     if (Object.keys(e).length) return
@@ -45,9 +50,16 @@ function EventForm({ open, onClose }: { open: boolean; onClose: () => void }) {
       toast.ok('Event terkirim. Admin akan meninjaunya.')
       invalidate('events', 'admin')
       setF(empty)
+      setErrs({})
       onClose()
     } catch (err) {
-      toast.err(toApiError(err).message)
+      const apiErr = toApiError(err)
+      const serverFieldErrs: Record<string, string> = {}
+      Object.entries(apiErr.fieldErrors).forEach(([k, msgs]) => {
+        if (msgs?.[0]) serverFieldErrs[k] = msgs[0]
+      })
+      if (Object.keys(serverFieldErrs).length) setErrs(serverFieldErrs)
+      toast.err(apiErr.message)
     } finally {
       setBusy(false)
     }

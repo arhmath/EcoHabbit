@@ -6,11 +6,15 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\ChallengeResource;
 use App\Models\Challenge;
 use App\Models\Level;
+use App\Models\Streak;
 use App\Models\User;
+use App\Models\WasteSubmission;
 use App\Services\YoloDetectionService;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class AdminChallengeController extends Controller
@@ -39,7 +43,7 @@ class AdminChallengeController extends Controller
 
     public function update(Request $request, Challenge $challenge): JsonResponse
     {
-        $data = $this->validateChallenge($request);
+        $data = $this->validateChallenge($request, $challenge);
         $challenge->update($data);
 
         return response()->json([
@@ -81,7 +85,7 @@ class AdminChallengeController extends Controller
             ->where('role', 'user')
             ->withCount([
                 'userChallenges as verified_total' => fn ($q) => $q->where('status', 'completed'),
-                'wasteSubmissions as scans_total' => fn ($q) => $q->where('status', 'confirmed'),
+                'wasteSubmissions as scans_total' => fn ($q) => $q->where('status', 'confirmed')->whereNull('challenge_id'),
             ]);
 
         if ($search !== '') {
@@ -100,7 +104,7 @@ class AdminChallengeController extends Controller
         match ($sort) {
             'points' => $query->orderByDesc('points_balance'),
             'streak' => $query->orderByDesc(
-                \App\Models\Streak::select('current_streak')
+                Streak::select('current_streak')
                     ->whereColumn('streaks.user_id', 'users.id')
                     ->limit(1)
             ),
@@ -109,6 +113,8 @@ class AdminChallengeController extends Controller
         };
 
         $paginator = $query->paginate(15);
+        $userIds = collect($paginator->items())->pluck('id')->all();
+        $weeklyXpByUser = $this->computeWeeklyXpByUser($userIds);
 
         $items = collect($paginator->items())->map(fn (User $u) => [
             'id'             => $u->id,
@@ -120,7 +126,7 @@ class AdminChallengeController extends Controller
             'streak_current' => (int) ($u->streak?->current_streak ?? 0),
             'verified_total' => (int) $u->verified_total,
             'scans_total'    => (int) $u->scans_total,
-            'weekly_xp'      => [],
+            'weekly_xp'      => $weeklyXpByUser[$u->id] ?? array_fill(0, 7, 0),
             'last_active_at' => ($u->streak?->last_activity_date?->toIso8601String())
                 ?? $u->updated_at?->toIso8601String()
                 ?? $u->created_at?->toIso8601String(),
@@ -163,8 +169,15 @@ class AdminChallengeController extends Controller
         ]);
     }
 
-    private function validateChallenge(Request $request): array
+    private function validateChallenge(Request $request, ?Challenge $existing = null): array
     {
+        $normalizedStart = $request->input('starts_at') ?? $request->input('start_at');
+        $normalizedEnd = $request->input('ends_at') ?? $request->input('end_at');
+        $request->merge([
+            'resolved_start_at' => $normalizedStart,
+            'resolved_end_at'   => $normalizedEnd,
+        ]);
+
         $validated = $request->validate([
             'title'              => ['required', 'string', 'min:3', 'max:255'],
             'description'        => ['nullable', 'string', 'max:1000'],
@@ -182,10 +195,8 @@ class AdminChallengeController extends Controller
             'points_reward'      => ['nullable', 'integer', 'min:0', 'max:10000'],
             'point_reward'       => ['nullable', 'integer', 'min:0', 'max:10000'],
             'is_active'          => ['nullable', 'boolean'],
-            'starts_at'          => ['nullable', 'date', 'required_with:ends_at'],
-            'ends_at'            => ['nullable', 'date', 'after:starts_at'],
-            'start_at'           => ['nullable', 'date', 'required_with:end_at'],
-            'end_at'             => ['nullable', 'date', 'after:start_at'],
+            'resolved_start_at'  => ['nullable', 'date', 'required_with:resolved_end_at'],
+            'resolved_end_at'    => ['nullable', 'date', 'after:resolved_start_at'],
         ]);
 
         $levelNumber = (int) ($validated['level_required'] ?? $validated['required_level'] ?? 1);
@@ -193,26 +204,90 @@ class AdminChallengeController extends Controller
             ?? Level::orderBy('level_number')->value('id');
 
         $isYolo = $validated['verification'] === 'yolo';
-        $isAdHoc = array_key_exists('type', $validated)
+        $isAdHoc = array_key_exists('type', $validated) && $validated['type'] !== null
             ? $validated['type'] === 'dynamic'
-            : (bool) ($validated['is_ad_hoc'] ?? false);
+            : (array_key_exists('is_ad_hoc', $validated) ? (bool) $validated['is_ad_hoc'] : (bool) ($existing?->is_ad_hoc ?? false));
+
+        $isActive = array_key_exists('is_active', $validated) && $validated['is_active'] !== null
+            ? (bool) $validated['is_active']
+            : (bool) ($existing?->is_active ?? true);
 
         return [
             'level_id'           => $levelId,
-            'title'              => $validated['title'],
-            'description'        => $validated['description'] ?? '',
-            'category'           => $validated['category'] ?? 'Umum',
-            'criteria'           => $validated['criteria'] ?? null,
+            'title'              => trim($validated['title']),
+            'description'        => trim((string) ($validated['description'] ?? '')),
+            'category'           => trim((string) ($validated['category'] ?? 'Umum')) ?: 'Umum',
+            'criteria'           => isset($validated['criteria']) ? trim((string) $validated['criteria']) : null,
             'verification'       => $validated['verification'],
-            'daily_quota'        => (int) ($validated['daily_quota'] ?? 1),
+            'daily_quota'        => (int) ($validated['daily_quota'] ?? ($existing?->daily_quota ?? 1)),
             'target_waste_class' => $isYolo ? ($validated['target_waste_class'] ?? null) : null,
             'target_count'       => $isYolo ? (int) ($validated['target_count'] ?? 1) : 1,
             'xp_reward'          => (int) $validated['xp_reward'],
             'point_reward'       => (int) ($validated['points_reward'] ?? $validated['point_reward'] ?? 0),
             'is_ad_hoc'          => $isAdHoc,
-            'is_active'          => (bool) ($validated['is_active'] ?? true),
-            'start_at'           => $validated['starts_at'] ?? $validated['start_at'] ?? null,
-            'end_at'             => $validated['ends_at'] ?? $validated['end_at'] ?? null,
+            'is_active'          => $isActive,
+            'start_at'           => $validated['resolved_start_at'] ?? null,
+            'end_at'             => $validated['resolved_end_at'] ?? null,
         ];
+    }
+
+    /**
+     * @param list<int> $userIds
+     * @return array<int, list<int>>
+     */
+    private function computeWeeklyXpByUser(array $userIds): array
+    {
+        if ($userIds === []) {
+            return [];
+        }
+
+        $todayWib = CarbonImmutable::now('Asia/Jakarta');
+        $startWib = $todayWib->subDays(6)->startOfDay();
+        $startUtc = $startWib->utc();
+        $endUtc = $todayWib->endOfDay()->utc();
+
+        $dates = [];
+        for ($i = 0; $i < 7; $i++) {
+            $dates[] = $startWib->addDays($i)->toDateString();
+        }
+
+        $buckets = [];
+        foreach ($userIds as $uid) {
+            $buckets[$uid] = array_fill_keys($dates, 0);
+        }
+
+        $challengeRows = DB::table('user_challenges')
+            ->join('challenges', 'challenges.id', '=', 'user_challenges.challenge_id')
+            ->whereIn('user_challenges.user_id', $userIds)
+            ->where('user_challenges.status', 'completed')
+            ->whereBetween('user_challenges.completed_at', [$startUtc, $endUtc])
+            ->get(['user_challenges.user_id', 'user_challenges.completed_at', 'challenges.xp_reward']);
+
+        foreach ($challengeRows as $row) {
+            $d = CarbonImmutable::parse((string) $row->completed_at, 'UTC')->setTimezone('Asia/Jakarta')->toDateString();
+            if (isset($buckets[$row->user_id][$d])) {
+                $buckets[$row->user_id][$d] += (int) $row->xp_reward;
+            }
+        }
+
+        $scanRows = WasteSubmission::whereIn('user_id', $userIds)
+            ->where('status', 'confirmed')
+            ->whereNull('challenge_id')
+            ->whereBetween('confirmed_at', [$startUtc, $endUtc])
+            ->get(['user_id', 'confirmed_at', 'xp_awarded']);
+
+        foreach ($scanRows as $row) {
+            $d = $row->confirmed_at?->setTimezone('Asia/Jakarta')->toDateString();
+            if ($d !== null && isset($buckets[$row->user_id][$d])) {
+                $buckets[$row->user_id][$d] += (int) $row->xp_awarded;
+            }
+        }
+
+        $result = [];
+        foreach ($buckets as $uid => $byDate) {
+            $result[$uid] = array_values($byDate);
+        }
+
+        return $result;
     }
 }

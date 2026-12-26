@@ -16,12 +16,12 @@ export default function AuthPage() {
   }, [isRegister])
 
   useMotion(ref, () => {
-    gsap.from('.auth-card', { y: 40, opacity: 0, duration: 1, ease: 'power4.out' })
-    gsap.to('.orb', { yPercent: (i: number) => (i % 2 ? 12 : -12), duration: 6, ease: 'sine.inOut', yoyo: true, repeat: -1 })
+    gsap.from('.auth-card', { y: 40, opacity: 0, duration: 0.85, ease: 'power4.out' })
+    gsap.from('.orb', { scale: 0.9, opacity: 0, duration: 0.9, stagger: 0.1, ease: 'power3.out' })
   })
 
   return (
-    <div ref={ref} className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-paper px-4 py-6 text-leaf sm:py-10">
+    <div ref={ref} className="theme-light relative flex min-h-dvh items-center justify-center overflow-hidden bg-paper px-4 py-6 text-leaf sm:py-10">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         <div className="orb absolute -top-28 -left-28 size-[26rem] rounded-full bg-zest" />
         <div className="orb absolute -right-24 bottom-0 size-80 rounded-full bg-leaf" />
@@ -44,9 +44,9 @@ export default function AuthPage() {
           <h1 id="login-title" className="font-display text-4xl font-extrabold tracking-tight">
             Selamat datang
           </h1>
-          <p className="mt-2 mb-8 text-leaf/70">Silakan masuk ke akun EcoHabbit kamu.</p>
+          <p className="mt-2 mb-8 text-leaf/80">Silakan masuk ke akun EcoHabbit kamu.</p>
           <LoginForm />
-          <p className="mt-6 text-sm text-leaf/70 md:hidden">
+          <p className="mt-6 text-sm text-leaf/80 md:hidden">
             Belum punya akun?{' '}
             <Link to="/register" className="font-semibold text-leaf underline underline-offset-4">
               Daftar
@@ -63,9 +63,9 @@ export default function AuthPage() {
           <h1 id="register-title" className="font-display text-4xl font-extrabold tracking-tight">
             Buat akun EcoHabbit
           </h1>
-          <p className="mt-2 mb-8 text-leaf/70">Daftar dan mulai tumbuhkan kebiasaan hijaumu.</p>
+          <p className="mt-2 mb-8 text-leaf/80">Daftar dan mulai tumbuhkan kebiasaan hijaumu.</p>
           <RegisterForm />
-          <p className="mt-6 text-sm text-leaf/70 md:hidden">
+          <p className="mt-6 text-sm text-leaf/80 md:hidden">
             Sudah punya akun?{' '}
             <Link to="/login" className="font-semibold text-leaf underline underline-offset-4">
               Masuk

@@ -27,7 +27,9 @@ const greet = () => {
 function Overview({ d }: { d: DashboardSummary }) {
   const p = d.profile
   const base = p.level_min_xp
-  const span = p.next_level_xp == null ? 1 : p.next_level_xp - base
+  const nextXp = p.next_level_xp
+  const xpVal = nextXp == null ? 1 : Math.max(0, p.xp - base)
+  const xpMax = nextXp == null ? 1 : Math.max(1, nextXp - base)
   return (
     <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr]">
       <Card tone="leaf" className="relative overflow-hidden">
@@ -39,10 +41,10 @@ function Overview({ d }: { d: DashboardSummary }) {
               <Pill tone="zest">Level {p.level}</Pill> <span className="font-semibold">{p.level_name}</span>
             </p>
             <div className="mt-5 max-w-md">
-              <ProgressBar tone="zest" label="Progres XP menuju level berikutnya" value={p.xp - base} max={span} />
-              <p className="mt-2 text-sm text-white/80">
+              <ProgressBar tone="zest" label="Progres XP menuju level berikutnya" value={xpVal} max={xpMax} />
+              <p className="mt-2 text-sm text-white/85">
                 <b className="text-zest"><CountUp value={p.xp} /> XP</b>
-                {p.next_level_xp == null ? ' · level tertinggi tercapai' : ` · ${num(p.next_level_xp - p.xp)} XP lagi ke level ${p.level + 1}`}
+                {p.next_level_xp == null ? ' · level tertinggi tercapai' : ` · ${num(Math.max(0, p.next_level_xp - p.xp))} XP lagi ke level ${p.level + 1}`}
               </p>
             </div>
           </div>
@@ -103,9 +105,9 @@ function History() {
                     <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-zest"><Icon name={it.type === 'scan' ? 'camera' : 'target'} className="size-5" /></span>
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-semibold">{it.title}</p>
-                      <p className="truncate text-sm text-leaf/70">{it.detail} · {timeAgo(it.at)}</p>
+                      <p className="truncate text-sm text-leaf/80">{it.detail} · {timeAgo(it.at)}</p>
                     </div>
-                    <div className="shrink-0 text-right text-sm font-bold tabular-nums">+{it.xp} XP<br /><span className="font-semibold text-leaf/70">+{it.points} poin</span></div>
+                    <div className="shrink-0 text-right text-sm font-bold tabular-nums">+{it.xp} XP<br /><span className="font-semibold text-leaf/80">+{it.points} poin</span></div>
                   </li>
                 ))}
               </ul>
@@ -150,7 +152,7 @@ export default function DashboardPage() {
                       <li key={m.id} className="rise flex items-center justify-between gap-3 rounded-2xl border-2 border-leaf/25 p-3" style={{ ['--i' as string]: i }}>
                         <div className="min-w-0">
                           <p className="truncate font-semibold">{m.title}</p>
-                          <p className="text-sm text-leaf/70">{m.category} · +{m.xp_reward} XP · +{m.points_reward} poin</p>
+                          <p className="text-sm text-leaf/80">{m.category} · +{m.xp_reward} XP · +{m.points_reward} poin</p>
                         </div>
                         <StatusPill status={m.today_status} />
                       </li>
@@ -172,7 +174,7 @@ export default function DashboardPage() {
           <Card tone="soft">
             <h2 className="mb-4 font-display text-2xl font-extrabold">Sampah dipilah (7 hari)</h2>
             <Async res={charts} skeleton={<Skeleton className="h-40" />}>
-              {(c) => <HBars label="Jumlah sampah per kategori" rows={c.waste_by_category.map((w) => ({ name: WASTE_NAME[w.category], value: w.quantity }))} />}
+              {(c) => <HBars label="Jumlah sampah per kategori" rows={c.waste_by_category.map((w) => ({ name: WASTE_NAME[w.category] ?? w.category, value: w.quantity }))} />}
             </Async>
           </Card>
         </div>
@@ -192,7 +194,7 @@ export default function DashboardPage() {
         </div>
 
         <History />
-        <p className="text-xs text-leaf/60">Tanggal ditampilkan dalam WIB · terakhir diperbarui {fmtShort(new Date())}</p>
+        <p className="text-xs text-leaf/80">Tanggal ditampilkan dalam WIB · terakhir diperbarui {fmtShort(new Date())}</p>
       </div>
     </>
   )

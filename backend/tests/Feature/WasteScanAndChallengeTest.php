@@ -30,9 +30,17 @@ class WasteScanAndChallengeTest extends TestCase
     {
         Storage::fake('s3');
         Http::fake([
-            '*/detect' => Http::response([
+            '*/predict' => Http::response([
+                'width'      => 1000,
+                'height'     => 1000,
+                'count'      => 1,
                 'detections' => [
-                    ['waste_class' => 'kertas', 'quantity' => 1, 'confidence' => 0.85, 'box' => [0.1, 0.1, 0.3, 0.3]],
+                    [
+                        'label'      => 'kertas',
+                        'class_id'   => 0,
+                        'confidence' => 0.85,
+                        'bbox'       => ['x1' => 100.0, 'y1' => 100.0, 'x2' => 400.0, 'y2' => 400.0],
+                    ],
                 ],
             ], 200),
         ]);
@@ -121,9 +129,23 @@ class WasteScanAndChallengeTest extends TestCase
     {
         Storage::fake('s3');
         Http::fake([
-            '*/detect' => Http::response([
+            '*/predict' => Http::response([
+                'width'      => 1000,
+                'height'     => 1000,
+                'count'      => 2,
                 'detections' => [
-                    ['waste_class' => 'plastik', 'quantity' => 2, 'confidence' => 0.9123, 'box' => [0.1, 0.1, 0.4, 0.4]],
+                    [
+                        'label'      => 'plastik',
+                        'class_id'   => 1,
+                        'confidence' => 0.9123,
+                        'bbox'       => ['x1' => 100.0, 'y1' => 100.0, 'x2' => 500.0, 'y2' => 500.0],
+                    ],
+                    [
+                        'label'      => 'plastik',
+                        'class_id'   => 1,
+                        'confidence' => 0.9123,
+                        'bbox'       => ['x1' => 520.0, 'y1' => 120.0, 'x2' => 820.0, 'y2' => 520.0],
+                    ],
                 ],
             ], 200),
         ]);

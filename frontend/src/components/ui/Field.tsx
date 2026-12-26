@@ -31,8 +31,8 @@ export default function Field({ label, error, type = 'text', className = '', ...
           type={isPassword && shown ? 'text' : type}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? `${id}-err` : undefined}
-          className={`h-12 w-full rounded-2xl border-2 bg-white px-4 text-leaf transition-colors placeholder:text-leaf/50 focus:border-leaf focus:bg-zest-soft/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-leaf/30 ${
-            error ? 'border-red-700' : 'border-leaf/30'
+          className={`h-12 w-full rounded-2xl border-2 bg-white px-4 text-leaf transition-colors placeholder:text-leaf/75 focus:border-leaf focus:bg-zest-soft/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-leaf/30 ${
+            error ? 'border-red-700' : 'border-leaf/40'
           } ${isPassword ? 'pr-12' : ''} ${className}`}
         />
         {isPassword && (

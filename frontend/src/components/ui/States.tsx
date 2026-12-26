@@ -7,7 +7,6 @@ export function Skeleton({ className = '' }: { className?: string }) {
   return <div aria-hidden="true" className={`animate-pulse rounded-2xl bg-leaf/10 motion-reduce:animate-none ${className}`} />
 }
 
-/** UX-01: kondisi kosong yang ramah, dengan ajakan tindakan bila ada. */
 export function EmptyState({ title, body, action }: { title: string; body?: string; action?: ReactNode }) {
   return (
     <div className="flex flex-col items-center gap-2 rounded-3xl border-2 border-dashed border-leaf/40 px-6 py-10 text-center">
@@ -15,13 +14,12 @@ export function EmptyState({ title, body, action }: { title: string; body?: stri
         <Icon name="recycle" className="size-6" />
       </span>
       <p className="font-display text-xl font-bold">{title}</p>
-      {body && <p className="max-w-sm text-sm text-leaf/70">{body}</p>}
+      {body && <p className="max-w-sm text-sm text-leaf/80">{body}</p>}
       {action && <div className="mt-2">{action}</div>}
     </div>
   )
 }
 
-/** UX-01: galat dengan tombol coba lagi. */
 export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
     <div role="alert" className="flex flex-col items-center gap-2 rounded-3xl border-2 border-red-700/50 bg-red-50 px-6 py-10 text-center text-red-900">
@@ -29,15 +27,26 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
       <p className="max-w-sm text-sm">{message}</p>
       {onRetry && (
         <Btn variant="ghost" small onClick={onRetry} className="mt-2">
-          <Icon name="refresh" className="size-4" /> Coba lagi
+          <Icon name="refresh" className="size-4" /> Muat ulang
         </Btn>
       )}
     </div>
   )
 }
 
-/** Membungkus resource: skeleton saat memuat, ErrorState saat gagal, selain itu render datanya. */
 export function Async<T>({ res, skeleton, children }: { res: Resource<T>; skeleton: ReactNode; children: (data: T) => ReactNode }) {
   if (res.data === undefined) return res.error ? <ErrorState message={res.error.message} onRetry={res.reload} /> : <>{skeleton}</>
-  return <>{children(res.data)}</>
+  return (
+    <>
+      {res.error && (
+        <div role="alert" className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-red-700/40 bg-red-50 px-4 py-2.5 text-sm text-red-900">
+          <span>Gagal menyegarkan data terbaru: {res.error.message}</span>
+          <Btn variant="ghost" small onClick={res.reload}>
+            <Icon name="refresh" className="size-4" /> Muat ulang
+          </Btn>
+        </div>
+      )}
+      {children(res.data)}
+    </>
+  )
 }

@@ -13,10 +13,10 @@ import Segmented from '../../components/ui/Segmented'
 import { Async, EmptyState, Skeleton } from '../../components/ui/States'
 import { toast } from '../../components/ui/Toast'
 import { invalidate, useResource } from '../../hooks/useResource'
+import { REWARD_TYPE_LABEL } from '../../lib/constants'
 import { fmtDate, num, timeAgo } from '../../lib/format'
 import type { Redemption, Reward, RewardType } from '../../types/domain'
 
-export const TYPE_LABEL: Record<RewardType, string> = { voucher: 'Voucher', merchandise: 'Merchandise', donasi: 'Donasi' }
 type Tab = 'catalog' | 'mine' | 'history'
 type Filter = 'all' | RewardType
 
@@ -36,13 +36,13 @@ function RewardCard({ r, balance, i, onPick }: { r: Reward; balance: number; i: 
     <li>
       <Card lift tone={out ? 'white' : 'soft'} style={{ ['--i' as string]: Math.min(i, 8) }} className={`flex h-full flex-col ${out ? 'opacity-70' : ''}`}>
         <div className="flex items-start justify-between gap-2">
-          <Pill tone="white">{TYPE_LABEL[r.type]}</Pill>
+          <Pill tone="white">{REWARD_TYPE_LABEL[r.type] ?? r.type}</Pill>
           <span className="text-xs font-bold">{out ? 'Stok habis' : `Stok ${r.stock}`}</span>
         </div>
         <h2 className="mt-3 font-display text-xl font-extrabold">{r.title}</h2>
-        <p className="text-sm font-semibold text-leaf/70">{r.partner}</p>
+        <p className="text-sm font-semibold text-leaf/80">{r.partner}</p>
         <p className="mt-2 flex-1 text-sm">{r.description}</p>
-        <p className="mt-2 text-xs text-leaf/70">Berlaku sampai {fmtDate(r.valid_until)}</p>
+        <p className="mt-2 text-xs text-leaf/80">Berlaku sampai {fmtDate(r.valid_until)}</p>
         {!out && short > 0 && (
           <div className="mt-3">
             <ProgressBar label={`Poin terkumpul untuk ${r.title}`} value={balance} max={r.points_price} />
@@ -73,7 +73,7 @@ function Voucher({ v, i }: { v: Redemption; i: number }) {
           <code className="break-all font-mono text-base font-bold tracking-wider sm:text-lg">{v.code}</code>
           <Btn small variant="ghost" onClick={() => void copy(v.code)}><Icon name="copy" className="size-4" /> Salin</Btn>
         </div>
-        <p className="mt-2 text-xs text-leaf/70">Berlaku sampai {fmtDate(v.valid_until)} · {num(v.points_spent)} poin</p>
+        <p className="mt-2 text-xs text-leaf/80">Berlaku sampai {fmtDate(v.valid_until)} · {num(v.points_spent)} poin</p>
       </Card>
     </li>
   )
@@ -156,7 +156,7 @@ export default function RewardsPage() {
                 <ul className="divide-y-2 divide-leaf/10">
                   {list.map((t) => (
                     <li key={t.id} className="flex items-center justify-between gap-3 py-3">
-                      <div className="min-w-0"><p className="truncate font-semibold">{t.label}</p><p className="text-sm text-leaf/70">{timeAgo(t.at)}</p></div>
+                      <div className="min-w-0"><p className="truncate font-semibold">{t.label}</p><p className="text-sm text-leaf/80">{timeAgo(t.at)}</p></div>
                       <b className={`shrink-0 tabular-nums ${t.amount < 0 ? 'text-red-800' : ''}`}>{t.amount > 0 ? '+' : ''}{num(t.amount)}</b>
                     </li>
                   ))}

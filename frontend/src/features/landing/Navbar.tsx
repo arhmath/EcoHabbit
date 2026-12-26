@@ -44,20 +44,20 @@ export default function Navbar() {
       className="fixed inset-x-0 top-[max(1rem,env(safe-area-inset-top))] z-50 mx-auto flex w-[min(92%,64rem)] items-center justify-between rounded-full border-2 border-leaf bg-white/85 px-4 py-2.5 text-leaf backdrop-blur-xl sm:px-5 sm:py-3"
     >
       <Logo />
-      <nav aria-label="Navigasi utama" className="hidden gap-8 text-sm md:flex">
+      <nav aria-label="Navigasi utama" className="hidden gap-4 text-sm md:flex">
         {links.map(([label, href]) =>
           href.startsWith('/') ? (
-            <Link key={href} to={href} className="text-leaf/70 transition-colors hover:text-leaf">
+            <Link key={href} to={href} className="inline-flex min-h-11 items-center px-3 font-medium text-leaf/80 transition-colors hover:text-leaf">
               {label}
             </Link>
           ) : (
-            <a key={href} href={href} className="text-leaf/70 transition-colors hover:text-leaf">
+            <a key={href} href={href} className="inline-flex min-h-11 items-center px-3 font-medium text-leaf/80 transition-colors hover:text-leaf">
               {label}
             </a>
           ),
         )}
       </nav>
-      <Link to={authed ? dashboard : '/register'} className="inline-flex min-h-10 items-center rounded-full bg-leaf px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-leaf-600">
+      <Link to={authed ? dashboard : '/register'} className="inline-flex min-h-11 items-center rounded-full bg-leaf px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-leaf-600">
         {authed ? 'Dashboard' : 'Daftar'}
       </Link>
     </header>
