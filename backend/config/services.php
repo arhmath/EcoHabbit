@@ -42,7 +42,11 @@ return [
 
     'gemma' => [
         'api_key'    => env('GEMINI_API_KEY'),
-        'model'      => env('GEMMA_MODEL', 'gemma-4-31b-it'),
+        'model'           => env('GEMMA_MODEL', 'gemma-4-31b-it'),
+        'fallback_models' => array_values(array_filter(array_map(
+            'trim',
+            explode(',', (string) env('GEMMA_FALLBACK_MODELS', ''))
+        ))),
         'base_url'   => env('GEMINI_BASE_URL', 'https://generativelanguage.googleapis.com/v1beta'),
         'timeout'    => (int) env('GEMMA_TIMEOUT', 20),
         'mock_allow' => (bool) env('VISION_MOCK_ALLOW', false),
